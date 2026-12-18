@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "CloudSpend API Workflow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "clerkToken", "value": "REPLACE_WITH_CLERK_BEARER_TOKEN" },
+    { "key": "secondaryClerkToken", "value": "REPLACE_WITH_USER_B_TOKEN" },
+    { "key": "importId", "value": "" },
+    { "key": "budgetId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Unauthorized Access Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/analytics/summary"
+      }
+    },
+    {
+      "name": "02. Preview CSV",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{clerkToken}}" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [{ "key": "file", "type": "file", "src": "tests/fixtures/aws-cur/focus_sample.csv" }]
+        },
+        "url": "{{baseUrl}}/api/v1/billing/preview"
+      }
+    },
+    {
+      "name": "03. Import CSV",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{clerkToken}}" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [{ "key": "file", "type": "file", "src": "tests/fixtures/focus_anomaly_demo.csv" }]
+        },
+        "url": "{{baseUrl}}/api/v1/billing/import"
+      }
+    },
+    {
+      "name": "04. List Import History",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{clerkToken}}" }],
+        "url": "{{baseUrl}}/api/v1/billing/imports"
+      }
+    },
+    {
+      "name": "05. Analytics Summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{clerkToken}}" }],
+        "url": "{{baseUrl}}/api/v1/analytics/summary?groupBy=service"
+      }
+    },
+    {
+      "name": "06. List Anomalies",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{clerkToken}}" }],
+        "url": "{{baseUrl}}/api/v1/anomalies"
+      }
+    },
+    {
+      "name": "07. Create Budget",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{clerkToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\":\"Production Budget\",\"amount\":500,\"currency\":\"USD\",\"period\":\"monthly\",\"scope\":{\"type\":\"environment\",\"value\":\"prod\"}}"
+        },
+        "url": "{{baseUrl}}/api/v1/budgets"
+      }
+    },
+    {
+      "name": "08. List Budgets",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{clerkToken}}" }],
+        "url": "{{baseUrl}}/api/v1/budgets"
+      }
+    },
+    {
+      "name": "09. AI Explain Anomaly",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{clerkToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"service\":\"Amazon Elastic Compute Cloud\",\"date\":\"2024-09-24\",\"currency\":\"USD\"}"
+        },
+        "url": "{{baseUrl}}/api/v1/ai/explain-anomaly"
+      }
+    },
+    {
+      "name": "10. AI Ask Question",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{clerkToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"questionType\":\"biggest_concern\"}"
+        },
+        "url": "{{baseUrl}}/api/v1/ai/ask"
+      }
+    },
+    {
+      "name": "11. Cross-User Access Rejection",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{secondaryClerkToken}}" }],
+        "url": "{{baseUrl}}/api/v1/billing/imports/{{importId}}"
+      }
+    },
+    {
+      "name": "12. Delete Import",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{clerkToken}}" }],
+        "url": "{{baseUrl}}/api/v1/billing/imports/{{importId}}"
+      }
+    }
+  ]
+}
