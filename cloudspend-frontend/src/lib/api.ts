@@ -1,4 +1,4 @@
-import { useAuth } from '@clerk/clerk-react';
+import { useAuth } from '@clerk/react';
 import axios, { AxiosError } from 'axios';
 import { useCallback, useMemo } from 'react';
 import type { ApiErrorResponse } from '../types/api';

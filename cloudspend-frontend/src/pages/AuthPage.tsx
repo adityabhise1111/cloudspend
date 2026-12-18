@@ -1,4 +1,4 @@
-import { SignIn, SignUp } from '@clerk/clerk-react';
+import { SignIn, SignUp } from '@clerk/react';
 import { Cloud } from 'lucide-react';
 
 export function AuthPage({ mode }: { mode: 'sign-in' | 'sign-up' }) {

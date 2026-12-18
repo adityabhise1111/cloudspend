@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { UserButton } from '@clerk/clerk-react';
+import { UserButton } from '@clerk/react';
 import {
   AlertTriangle,
   BarChart3,
@@ -116,7 +116,7 @@ export function AppLayout() {
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <UserButton afterSignOutUrl="/sign-in" />
+            <UserButton />
           </div>
         </header>
 
