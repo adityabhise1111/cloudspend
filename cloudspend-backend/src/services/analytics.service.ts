@@ -1,5 +1,5 @@
-import { BillingRecordModel } from '../../models/BillingRecord';
-import { resolveAnalysisPeriod } from '../../utils/datePeriod';
+import { BillingRecordModel } from '../model/billingRecord.model';
+import { resolveAnalysisPeriod } from '../utils/datePeriod';
 
 export type AnalyticsGroupBy = 'service' | 'project' | 'environment' | 'day';
 
@@ -85,47 +85,21 @@ export async function getAnalyticsSummary(
 
   const [currentCurrencyAgg, previousCurrencyAgg] = await Promise.all([
     BillingRecordModel.aggregate<{ _id: string; total: number; count: number }>([
-      {
-        $match: {
-          userId,
-          usageDate: { $gte: period.from, $lte: period.to },
-        },
-      },
-      {
-        $group: {
-          _id: '$currency',
-          total: { $sum: '$cost' },
-          count: { $sum: 1 },
-        },
-      },
+      { $match: { userId, usageDate: { $gte: period.from, $lte: period.to } } },
+      { $group: { _id: '$currency', total: { $sum: '$cost' }, count: { $sum: 1 } } },
       { $sort: { count: -1, _id: 1 } },
     ]),
     BillingRecordModel.aggregate<{ _id: string; total: number }>([
-      {
-        $match: {
-          userId,
-          usageDate: { $gte: period.previousFrom, $lte: period.previousTo },
-        },
-      },
-      {
-        $group: {
-          _id: '$currency',
-          total: { $sum: '$cost' },
-        },
-      },
+      { $match: { userId, usageDate: { $gte: period.previousFrom, $lte: period.previousTo } } },
+      { $group: { _id: '$currency', total: { $sum: '$cost' } } },
     ]),
   ]);
 
   const prevMap = new Map<string, number>();
-  for (const row of previousCurrencyAgg) {
-    prevMap.set(row._id, row.total);
-  }
+  for (const row of previousCurrencyAgg) prevMap.set(row._id, row.total);
 
   const availableCurrencies = Array.from(
-    new Set([
-      ...currentCurrencyAgg.map((c) => c._id),
-      ...previousCurrencyAgg.map((c) => c._id),
-    ])
+    new Set([...currentCurrencyAgg.map((c) => c._id), ...previousCurrencyAgg.map((c) => c._id)])
   );
 
   const primaryCurrency =
@@ -159,36 +133,15 @@ export async function getAnalyticsSummary(
     userId,
     usageDate: { $gte: period.from, $lte: period.to },
   };
-  if (primaryCurrency) {
-    baseMatch.currency = primaryCurrency;
-  }
+  if (primaryCurrency) baseMatch.currency = primaryCurrency;
 
   const [groupedRaw, dailyRaw] = await Promise.all([
-    BillingRecordModel.aggregate<{
-      _id: { key: string; currency: string };
-      totalCost: number;
-      recordCount: number;
-    }>([
+    BillingRecordModel.aggregate<{ _id: { key: string; currency: string }; totalCost: number; recordCount: number }>([
       { $match: baseMatch },
-      {
-        $group: {
-          _id: { key: groupFieldExpr, currency: '$currency' },
-          totalCost: { $sum: '$cost' },
-          recordCount: { $sum: 1 },
-        },
-      },
-      {
-        $sort:
-          options.groupBy === 'day'
-            ? { '_id.key': 1 }
-            : { totalCost: -1, '_id.key': 1 },
-      },
+      { $group: { _id: { key: groupFieldExpr, currency: '$currency' }, totalCost: { $sum: '$cost' }, recordCount: { $sum: 1 } } },
+      { $sort: options.groupBy === 'day' ? { '_id.key': 1 } : { totalCost: -1, '_id.key': 1 } },
     ]),
-    BillingRecordModel.aggregate<{
-      _id: { date: string; currency: string };
-      totalCost: number;
-      recordCount: number;
-    }>([
+    BillingRecordModel.aggregate<{ _id: { date: string; currency: string }; totalCost: number; recordCount: number }>([
       { $match: baseMatch },
       {
         $group: {

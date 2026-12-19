@@ -1,7 +1,7 @@
 import { Response } from 'express';
-import { AuthenticatedRequest, getAuthenticatedUserId } from '../../middleware/clerkAuth';
-import { sendSuccess } from '../../utils/apiResponse';
-import { AnalyticsGroupBy, getAnalyticsSummary } from './analytics.service';
+import { AuthenticatedRequest, getAuthenticatedUserId } from '../middlewares/auth.middleware';
+import { AnalyticsGroupBy, getAnalyticsSummary } from '../services/analytics.service';
+import { sendSuccess } from '../utils/apiResponse';
 
 export async function getAnalyticsSummaryController(
   req: AuthenticatedRequest,

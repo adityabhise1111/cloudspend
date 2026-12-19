@@ -1,6 +1,6 @@
 import { BillingRecordModel } from '../../models/BillingRecord';
 import { AppError } from '../../utils/apiResponse';
-import { getAnalyticsSummary } from '../analytics/analytics.service';
+import { getAnalyticsSummary } from '../../services/analytics.service';
 import {
   computeMad,
   computeMedian,
