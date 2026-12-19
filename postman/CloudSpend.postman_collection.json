@@ -1,0 +1,928 @@
+{
+  "info": {
+    "_postman_id": "8a1c3f4d-7c6b-4b88-9c31-6e9e4a2b1001",
+    "name": "CloudSpend API",
+    "description": "Complete Postman collection for CloudSpend (/api/v1) including Health, Billing CSV Ingestion, Cost Analytics, Anomaly Detection, Budgets, and AI Explanations & Q&A, with automated test assertions and frontend route mappings.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{CLERK_TOKEN}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "01. Health & Authentication",
+      "description": "Public health check and Clerk Bearer token authentication verification.",
+      "item": [
+        {
+          "name": "Health Check (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/health",
+              "host": ["{{BASE_URL}}"],
+              "path": ["health"]
+            },
+            "description": "Public endpoint to verify Express server and MongoDB Atlas connectivity."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Response has data.status = ok', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('data');",
+                  "  pm.expect(json.data.status).to.eql('ok');",
+                  "  pm.expect(json.data.service).to.eql('cloudspend-backend');",
+                  "  pm.expect(['connected', 'disconnected']).to.include(json.data.database);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject Missing Clerk Token (401)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/analytics/summary",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "analytics", "summary"]
+            },
+            "description": "Verifies protected /api/v1 endpoints reject requests without an Authorization Bearer token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Returns UNAUTHORIZED envelope', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error.code).to.eql('UNAUTHORIZED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject Invalid Clerk Token (401)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "invalid_clerk_token_123", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/billing/imports",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "billing", "imports"]
+            },
+            "description": "Verifies protected /api/v1 endpoints reject malformed or invalid Clerk session tokens."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Returns UNAUTHORIZED error', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error.code).to.eql('UNAUTHORIZED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Billing & CSV Ingestion",
+      "description": "Supports frontend /upload (UploadPage) and /analytics detailed records table (AnalyticsPage).",
+      "item": [
+        {
+          "name": "Preview Billing CSV (FOCUS Demo)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cloudspend-backend/tests/fixtures/focus_anomaly_demo.csv",
+                  "description": "Select a FOCUS CSV file (e.g. cloudspend-backend/tests/fixtures/focus_anomaly_demo.csv or focus_sample.csv)"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/billing/preview",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "billing", "preview"]
+            },
+            "description": "Validates CSV, detects schema (focus/aws_cur), computes currency totals and warnings, and returns up to 50 preview rows."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Preview returns schema, totals, and previewRecords', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.detectedSchema).to.be.oneOf(['focus', 'aws_cur']);",
+                  "  pm.expect(d.totalRows).to.be.a('number').and.above(0);",
+                  "  pm.expect(d.validRows).to.be.a('number');",
+                  "  pm.expect(d.currencySummary).to.be.an('array').and.not.empty;",
+                  "  pm.expect(d.previewRecords).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Preview Billing CSV - Missing File (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": { "mode": "formdata", "formdata": [] },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/billing/preview",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "billing", "preview"]
+            },
+            "description": "Negative test verifying FILE_REQUIRED when no file is attached."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error code is FILE_REQUIRED', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('FILE_REQUIRED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Import Billing CSV into MongoDB",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cloudspend-backend/tests/fixtures/focus_anomaly_demo.csv",
+                  "description": "Select cloudspend-backend/tests/fixtures/focus_anomaly_demo.csv"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/billing/import",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "billing", "import"]
+            },
+            "description": "Stream-parses the CSV and inserts normalized records into MongoDB in batches of 1,000. Stores IMPORT_ID in environment."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Import completed and IMPORT_ID saved', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.importId).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.status).to.eql('completed');",
+                  "  pm.expect(d.insertedRows).to.be.a('number');",
+                  "  pm.environment.set('IMPORT_ID', d.importId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Re-Import Duplicate Billing CSV (Deduplication Check)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cloudspend-backend/tests/fixtures/focus_anomaly_demo.csv"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/billing/import",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "billing", "import"]
+            },
+            "description": "Re-imports the same CSV to verify duplicate records are skipped (insertedRows = 0, duplicateRows > 0)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Duplicates skipped without inserting again', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.insertedRows).to.eql(0);",
+                  "  pm.expect(d.duplicateRows).to.be.above(0);",
+                  "  pm.environment.set('DUPLICATE_IMPORT_ID', d.importId);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List User Import History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/billing/imports",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "billing", "imports"]
+            },
+            "description": "Returns all CSV imports owned by the authenticated user."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns imports array with meta.count', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "  pm.expect(json.meta.count).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Paginated Billing Records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/billing/records?page=1&limit=25",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "billing", "records"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "25" },
+                { "key": "importId", "value": "{{IMPORT_ID}}", "disabled": true },
+                { "key": "service", "value": "Amazon Elastic Compute Cloud", "disabled": true },
+                { "key": "project", "value": "CoreAPI", "disabled": true },
+                { "key": "environment", "value": "prod", "disabled": true },
+                { "key": "currency", "value": "USD", "disabled": true },
+                { "key": "from", "value": "2024-09-01", "disabled": true },
+                { "key": "to", "value": "2024-09-30", "disabled": true }
+              ]
+            },
+            "description": "Supports /analytics detailed records explorer with pagination and optional filters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns records array and pagination meta', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "  pm.expect(json.meta).to.include.all.keys('page', 'limit', 'total', 'totalPages');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Cost Analytics",
+      "description": "Supports frontend / (DashboardPage) and /analytics (AnalyticsPage).",
+      "item": [
+        {
+          "name": "Get Analytics Summary by Service",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/analytics/summary?groupBy=service",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "analytics", "summary"],
+              "query": [
+                { "key": "groupBy", "value": "service" },
+                { "key": "from", "value": "2024-09-01", "disabled": true },
+                { "key": "to", "value": "2024-09-30", "disabled": true },
+                { "key": "currency", "value": "USD", "disabled": true }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns analytics summary envelope', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d).to.have.property('hasData');",
+                  "  pm.expect(d.groupedSpending).to.be.an('array');",
+                  "  pm.expect(d.dailySpending).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Analytics Summary by Project",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/analytics/summary?groupBy=project",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "analytics", "summary"],
+              "query": [{ "key": "groupBy", "value": "project" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Analytics Summary by Environment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/analytics/summary?groupBy=environment",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "analytics", "summary"],
+              "query": [{ "key": "groupBy", "value": "environment" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Analytics Summary by Day",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/analytics/summary?groupBy=day",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "analytics", "summary"],
+              "query": [{ "key": "groupBy", "value": "day" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Analytics Summary - Invalid groupBy (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/analytics/summary?groupBy=invalid_group",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "analytics", "summary"],
+              "query": [{ "key": "groupBy", "value": "invalid_group" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns VALIDATION_ERROR', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. Anomaly Detection",
+      "description": "Supports frontend / (DashboardPage) and /anomalies (AnomaliesPage).",
+      "item": [
+        {
+          "name": "Detect Spending Anomalies (Default Period)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/anomalies",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "anomalies"]
+            },
+            "description": "Runs Median + MAD anomaly detection over a 14-day window (min 7 observed days, >= 1.5x baseline, >= $5 additional cost, excluding latest dataset date)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns anomalies array and insufficientHistoryInfo', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.anomalies).to.be.an('array');",
+                  "  pm.expect(d.insufficientHistoryInfo).to.include.all.keys('evaluationsSkipped', 'minObservedHistoricalDays', 'historicalWindowDays');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detect Spending Anomalies (Explicit Date Range)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/anomalies?from=2024-09-01&to=2024-09-30",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "anomalies"],
+              "query": [
+                { "key": "from", "value": "2024-09-01" },
+                { "key": "to", "value": "2024-09-30" }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Budgets",
+      "description": "Supports frontend / (DashboardPage) and /budgets (BudgetsPage).",
+      "item": [
+        {
+          "name": "Create Monthly Environment Budget",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Production Environment Budget\",\n  \"amount\": 500,\n  \"currency\": \"USD\",\n  \"period\": \"monthly\",\n  \"scope\": {\n    \"type\": \"environment\",\n    \"value\": \"prod\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/budgets",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "budgets"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Budget created and BUDGET_ID saved', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.id).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.name).to.eql('Production Environment Budget');",
+                  "  pm.environment.set('BUDGET_ID', d.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Budget - Missing Scope Value (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Invalid Scoped Budget\",\n  \"amount\": 100,\n  \"currency\": \"USD\",\n  \"period\": \"monthly\",\n  \"scope\": {\n    \"type\": \"service\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/budgets",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "budgets"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns VALIDATION_ERROR', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Budgets with Threshold Status (Default Month)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/budgets",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "budgets"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns budgets array with meta.month', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.be.an('array');",
+                  "  pm.expect(json.meta.month).to.match(/^\\d{4}-\\d{2}$/);",
+                  "  if (json.data.length > 0) {",
+                  "    pm.expect(['ok', 'warning', 'exceeded']).to.include(json.data[0].thresholdStatus);",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Budgets for Specific Month (2024-09)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/budgets?month=2024-09",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "budgets"],
+              "query": [{ "key": "month", "value": "2024-09" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Created Budget",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/budgets/{{BUDGET_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "budgets", "{{BUDGET_ID}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Confirms deletedBudgetId', function () {",
+                  "  pm.expect(pm.response.json().data.deletedBudgetId).to.eql(pm.environment.get('BUDGET_ID'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06. AI Explanations & Ask CloudSpend",
+      "description": "Supports frontend /anomalies investigation panel (AnomaliesPage) and /ask (AskPage).",
+      "item": [
+        {
+          "name": "Explain Anomaly (EC2 on 2024-09-24)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service\": \"Amazon Elastic Compute Cloud\",\n  \"date\": \"2024-09-24\",\n  \"currency\": \"USD\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/ai/explain-anomaly",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "ai", "explain-anomaly"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns explanation, metrics, and provider', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.explanation).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.usedFallback).to.be.a('boolean');",
+                  "  pm.expect(d.metrics).to.include.all.keys('actualCost', 'baselineCost', 'additionalCost', 'isAnomaly');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Explain Anomaly - Invalid Date Format (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service\": \"Amazon Elastic Compute Cloud\",\n  \"date\": \"09-24-2024\",\n  \"currency\": \"USD\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/ai/explain-anomaly",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "ai", "explain-anomaly"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Error code is INVALID_DATE', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('INVALID_DATE');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask CloudSpend - Biggest Concern",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionType\": \"biggest_concern\"\n}"
+            },
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/ai/ask",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "ai", "ask"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns answer and supportingData', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.questionType).to.eql('biggest_concern');",
+                  "  pm.expect(d.answer).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.supportingData).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ask CloudSpend - Top Service",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"questionType\": \"top_service\"\n}" },
+            "url": { "raw": "{{BASE_URL}}/api/v1/ai/ask", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "ai", "ask"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"] } }]
+        },
+        {
+          "name": "Ask CloudSpend - Month Comparison",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"questionType\": \"month_comparison\"\n}" },
+            "url": { "raw": "{{BASE_URL}}/api/v1/ai/ask", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "ai", "ask"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"] } }]
+        },
+        {
+          "name": "Ask CloudSpend - Environment Spend",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"questionType\": \"environment_spend\"\n}" },
+            "url": { "raw": "{{BASE_URL}}/api/v1/ai/ask", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "ai", "ask"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"] } }]
+        },
+        {
+          "name": "Ask CloudSpend - Project Spend",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"questionType\": \"project_spend\"\n}" },
+            "url": { "raw": "{{BASE_URL}}/api/v1/ai/ask", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "ai", "ask"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"] } }]
+        },
+        {
+          "name": "Ask CloudSpend - Spend Increase",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"questionType\": \"spend_increase\"\n}" },
+            "url": { "raw": "{{BASE_URL}}/api/v1/ai/ask", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "ai", "ask"] }
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status code is 200', function () { pm.response.to.have.status(200); });"] } }]
+        },
+        {
+          "name": "Ask CloudSpend - Invalid Question Type (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"questionType\": \"freeform_sql\"\n}" },
+            "url": { "raw": "{{BASE_URL}}/api/v1/ai/ask", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "ai", "ask"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('Returns VALIDATION_ERROR', function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07. Cleanup & Cross-User Isolation",
+      "description": "Verifies cross-user isolation and cleans up imported test data.",
+      "item": [
+        {
+          "name": "Cross-User Delete Rejection (404 with Secondary User)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{SECONDARY_CLERK_TOKEN}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/billing/imports/{{IMPORT_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "billing", "imports", "{{IMPORT_ID}}"]
+            },
+            "description": "Requires SECONDARY_CLERK_TOKEN from a second Clerk user. Verifies User B cannot delete User A's import (404)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Rejects cross-user deletion (404 or 401 if token unset)', function () {",
+                  "  pm.expect([401, 404]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Imported Billing Dataset",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/billing/imports/{{IMPORT_ID}}",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "billing", "imports", "{{IMPORT_ID}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Deletes import and associated records', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.deletedImportId).to.eql(pm.environment.get('IMPORT_ID'));",
+                  "  pm.expect(d.deletedRecordsCount).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
