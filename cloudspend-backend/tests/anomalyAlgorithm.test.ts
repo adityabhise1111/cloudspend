@@ -4,7 +4,7 @@ import {
   computeMedian,
   DailyServiceSpendPoint,
   detectAnomaliesFromSeries,
-} from '../src/modules/anomalies/anomaly.algorithm';
+} from '../src/services/anomaly.service';
 
 describe('Anomaly Detection Algorithm (Median + MAD)', () => {
   it('computes median and MAD accurately', () => {

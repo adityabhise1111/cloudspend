@@ -4,8 +4,9 @@ import { getAnalyticsSummary } from '../../services/analytics.service';
 import {
   computeMad,
   computeMedian,
-} from '../anomalies/anomaly.algorithm';
-import { getAnomaliesForUser, SupportingRecordItem } from '../anomalies/anomaly.service';
+  getAnomaliesForUser,
+  SupportingRecordItem,
+} from '../../services/anomaly.service';
 import { generateOpenAiCompatibleCompletion } from './providers/openaiCompatible';
 
 export type PresetQuestionType =

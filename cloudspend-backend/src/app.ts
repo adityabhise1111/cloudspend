@@ -7,9 +7,9 @@ import { env } from './config/env';
 import { isDatabaseConnected } from './db/db';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { aiRoutes } from './modules/ai/ai.routes';
-import { anomalyRoutes } from './modules/anomalies/anomaly.routes';
 import { budgetRoutes } from './modules/budgets/budget.routes';
 import analyticsRoutes from './routes/analytics.routes';
+import anomalyRoutes from './routes/anomaly.routes';
 import billingRoutes from './routes/billing.routes';
 import { sendSuccess } from './utils/apiResponse';
 
