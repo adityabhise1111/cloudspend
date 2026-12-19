@@ -6,7 +6,7 @@ import { corsOptions } from './config/cors';
 import { env } from './config/env';
 import { isDatabaseConnected } from './db/db';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
-import { aiRoutes } from './modules/ai/ai.routes';
+import aiRoutes from './routes/ai.routes';
 import analyticsRoutes from './routes/analytics.routes';
 import anomalyRoutes from './routes/anomaly.routes';
 import billingRoutes from './routes/billing.routes';

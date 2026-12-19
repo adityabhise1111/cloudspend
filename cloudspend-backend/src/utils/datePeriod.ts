@@ -1,4 +1,4 @@
-import { BillingRecordModel } from '../models/BillingRecord';
+import { BillingRecordModel } from '../model/billingRecord.model';
 import { AppError } from './apiResponse';
 
 export interface ResolvedPeriod {
