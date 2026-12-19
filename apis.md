@@ -486,6 +486,43 @@ Answers one of 6 predefined spending questions using verified MongoDB aggregatio
 }
 ```
 
+#### `POST /api/v1/ai/chat`
+Conversational spend assistant used by the floating chat widget across all authenticated pages. Builds a verified MongoDB spend snapshot (analytics, anomalies, budgets, imports) and sends it with recent conversation history to the LLM, with deterministic fallback.
+
+- **Auth:** Required (`Bearer <token>`)
+- **Accepts (JSON Body):**
+
+```json
+{
+  "message": "What is my biggest spending concern?",
+  "history": [
+    { "role": "user", "content": "Hi" },
+    { "role": "assistant", "content": "Hello! Ask me anything about your spend." }
+  ],
+  "currency": "USD"
+}
+```
+  - `message` *(required string, 1–1000 chars)*
+  - `history` *(optional array of `{ role: "user" | "assistant", content }`, max 10 items)*
+  - `currency` *(optional string)*
+- **Returns (`200 OK`):**
+
+```json
+{
+  "data": {
+    "reply": "...",
+    "usedFallback": false,
+    "provider": "openrouter:openrouter/free",
+    "hasData": true,
+    "period": {
+      "from": "2024-09-01T00:00:00.000Z",
+      "to": "2024-09-30T23:59:59.999Z"
+    }
+  },
+  "meta": {}
+}
+```
+
 ---
 
 ## 4. Frontend Routes & Backend Endpoint Mapping

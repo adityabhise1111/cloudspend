@@ -229,3 +229,18 @@ export interface AskQuestionResult {
   provider: string;
   supportingData: Record<string, unknown>;
 }
+
+export interface ChatTurn {
+  role: 'user' | 'assistant';
+  content: string;
+  provider?: string;
+  usedFallback?: boolean;
+}
+
+export interface ChatAssistantResult {
+  reply: string;
+  usedFallback: boolean;
+  provider: string;
+  hasData: boolean;
+  period: { from: string; to: string } | null;
+}

@@ -857,6 +857,34 @@
               }
             }
           ]
+        },
+        {
+          "name": "Floating Chat Assistant - Ask About Spend",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What is my biggest spending concern and am I over any budget?\",\n  \"history\": []\n}"
+            },
+            "url": { "raw": "{{BASE_URL}}/api/v1/ai/chat", "host": ["{{BASE_URL}}"], "path": ["api", "v1", "ai", "chat"] }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns reply and provider', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d.reply).to.be.a('string').and.not.empty;",
+                  "  pm.expect(d.usedFallback).to.be.a('boolean');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { cn } from '../utils/format';
+import { FloatingChatWidget } from './FloatingChatWidget';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -116,6 +117,8 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+
+      <FloatingChatWidget />
     </div>
   );
 }
