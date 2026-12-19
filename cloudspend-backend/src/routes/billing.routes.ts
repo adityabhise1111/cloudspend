@@ -1,18 +1,17 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { requireClerkAuth } from '../../middleware/clerkAuth';
-import { csvUpload } from '../../middleware/upload';
-import { validateRequest } from '../../middleware/validateRequest';
 import {
   deleteImportController,
   importCsvController,
   listImportsController,
   listRecordsController,
   previewCsvController,
-} from './billing.controller';
+} from '../controllers/billing.controller';
+import { requireClerkAuth } from '../middlewares/auth.middleware';
+import { csvUpload } from '../middlewares/upload.middleware';
+import { validateRequest } from '../middlewares/validate.middleware';
 
 const router = Router();
-
 router.use(requireClerkAuth);
 
 const listRecordsQuerySchema = z.object({
@@ -34,15 +33,7 @@ const importIdParamsSchema = z.object({
 router.post('/preview', csvUpload.single('file'), previewCsvController);
 router.post('/import', csvUpload.single('file'), importCsvController);
 router.get('/imports', listImportsController);
-router.delete(
-  '/imports/:id',
-  validateRequest({ params: importIdParamsSchema }),
-  deleteImportController
-);
-router.get(
-  '/records',
-  validateRequest({ query: listRecordsQuerySchema }),
-  listRecordsController
-);
+router.delete('/imports/:id', validateRequest({ params: importIdParamsSchema }), deleteImportController);
+router.get('/records', validateRequest({ query: listRecordsQuerySchema }), listRecordsController);
 
-export const billingRoutes = router;
+export default router;

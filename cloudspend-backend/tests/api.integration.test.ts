@@ -20,9 +20,9 @@ vi.mock('@clerk/express', async (importOriginal) => {
 
 import { createApp } from '../src/app';
 import { connectToDB, disconnectFromDB } from '../src/db/db';
-import { BillingRecordModel } from '../src/models/BillingRecord';
+import { BillingRecordModel } from '../src/model/billingRecord.model';
 import { BudgetModel } from '../src/models/Budget';
-import { ImportModel } from '../src/models/Import';
+import { ImportModel } from '../src/model/import.model';
 
 const app = createApp();
 

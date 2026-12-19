@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
-import { BillingRecordModel } from '../../models/BillingRecord';
-import { IImport, ImportModel } from '../../models/Import';
-import { AppError } from '../../utils/apiResponse';
-import { BatchRow, CsvPreviewResult, previewCsvBuffer, streamCsvBatches } from './csvParser';
+import { BillingRecordModel } from '../model/billingRecord.model';
+import { IImport, ImportModel } from '../model/import.model';
+import { AppError } from '../utils/apiResponse';
+import { BatchRow, CsvPreviewResult, previewCsvBuffer, streamCsvBatches } from '../utils/csvParser';
 
 const BATCH_SIZE = 1000;
 
@@ -91,9 +91,8 @@ export async function importBillingCsv(
           const nonDupErrors = bulkErr.writeErrors.filter(
             (we) => (we.code ?? we.err?.code) !== 11000
           );
-          if (nonDupErrors.length > 0) {
-            throw err;
-          }
+          if (nonDupErrors.length > 0) throw err;
+
           const dupCount = bulkErr.writeErrors.length;
           const batchInserted =
             bulkErr.result?.insertedCount ??
@@ -145,14 +144,8 @@ export async function importBillingCsv(
 }
 
 export async function listUserImports(userId: string) {
-  const imports = await ImportModel.find({ userId })
-    .sort({ createdAt: -1 })
-    .lean();
-
-  return imports.map((imp) => ({
-    ...imp,
-    id: imp._id.toString(),
-  }));
+  const imports = await ImportModel.find({ userId }).sort({ createdAt: -1 }).lean();
+  return imports.map((imp) => ({ ...imp, id: imp._id.toString() }));
 }
 
 export async function deleteUserImport(userId: string, importId: string) {
@@ -170,10 +163,7 @@ export async function deleteUserImport(userId: string, importId: string) {
     let deletedRecordsCount = 0;
     try {
       await session.withTransaction(async () => {
-        const recordResult = await BillingRecordModel.deleteMany(
-          { importId: importDoc._id, userId },
-          { session }
-        );
+        const recordResult = await BillingRecordModel.deleteMany({ importId: importDoc._id, userId }, { session });
         deletedRecordsCount = recordResult.deletedCount ?? 0;
         await ImportModel.deleteOne({ _id: importDoc._id, userId }, { session });
       });
@@ -184,22 +174,14 @@ export async function deleteUserImport(userId: string, importId: string) {
         msg.includes('replica set') ||
         (txErr as { code?: number }).code === 20;
 
-      if (!isUnsupportedTx) {
-        throw txErr;
-      }
+      if (!isUnsupportedTx) throw txErr;
 
-      const recordResult = await BillingRecordModel.deleteMany({
-        importId: importDoc._id,
-        userId,
-      });
+      const recordResult = await BillingRecordModel.deleteMany({ importId: importDoc._id, userId });
       deletedRecordsCount = recordResult.deletedCount ?? 0;
       await ImportModel.deleteOne({ _id: importDoc._id, userId });
     }
 
-    return {
-      deletedImportId: importId,
-      deletedRecordsCount,
-    };
+    return { deletedImportId: importId, deletedRecordsCount };
   } finally {
     await session.endSession();
   }
@@ -224,9 +206,7 @@ export async function listBillingRecords(userId: string, query: ListRecordsQuery
     if (query.from) dateFilter.$gte = new Date(query.from);
     if (query.to) {
       const toDate = new Date(query.to);
-      if (query.to.length === 10) {
-        toDate.setUTCHours(23, 59, 59, 999);
-      }
+      if (query.to.length === 10) toDate.setUTCHours(23, 59, 59, 999);
       dateFilter.$lte = toDate;
     }
     filter.usageDate = dateFilter;
@@ -235,25 +215,12 @@ export async function listBillingRecords(userId: string, query: ListRecordsQuery
   const skip = (query.page - 1) * query.limit;
 
   const [records, total] = await Promise.all([
-    BillingRecordModel.find(filter)
-      .sort({ usageDate: -1, _id: -1 })
-      .skip(skip)
-      .limit(query.limit)
-      .lean(),
+    BillingRecordModel.find(filter).sort({ usageDate: -1, _id: -1 }).skip(skip).limit(query.limit).lean(),
     BillingRecordModel.countDocuments(filter),
   ]);
 
   return {
-    records: records.map((r) => ({
-      ...r,
-      id: r._id.toString(),
-      importId: r.importId.toString(),
-    })),
-    pagination: {
-      page: query.page,
-      limit: query.limit,
-      total,
-      totalPages: Math.ceil(total / query.limit) || 1,
-    },
+    records: records.map((r) => ({ ...r, id: r._id.toString(), importId: r.importId.toString() })),
+    pagination: { page: query.page, limit: query.limit, total, totalPages: Math.ceil(total / query.limit) || 1 },
   };
 }

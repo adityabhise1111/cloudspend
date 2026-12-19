@@ -1,8 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
-import { previewCsvBuffer, streamCsvBatches } from '../src/modules/billing/csvParser';
-import { detectCsvSchema } from '../src/modules/billing/schemaDetector';
+import { detectCsvSchema, previewCsvBuffer, streamCsvBatches } from '../src/utils/csvParser';
 
 describe('CSV Schema Detection & FOCUS Ingestion', () => {
   it('detects FOCUS schema from required headers', () => {

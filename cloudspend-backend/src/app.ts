@@ -9,8 +9,8 @@ import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { aiRoutes } from './modules/ai/ai.routes';
 import { analyticsRoutes } from './modules/analytics/analytics.routes';
 import { anomalyRoutes } from './modules/anomalies/anomaly.routes';
-import { billingRoutes } from './modules/billing/billing.routes';
 import { budgetRoutes } from './modules/budgets/budget.routes';
+import billingRoutes from './routes/billing.routes';
 import { sendSuccess } from './utils/apiResponse';
 
 export function createApp() {
