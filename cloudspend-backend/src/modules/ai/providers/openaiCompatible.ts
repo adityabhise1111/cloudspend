@@ -6,6 +6,51 @@ export interface AiCompletionResult {
   model: string;
 }
 
+function normalizeModelId(model: string, baseUrl: string): string {
+  const trimmed = model.trim();
+  if (baseUrl.includes('openrouter.ai') && trimmed === 'openrouter/:free') {
+    return 'openrouter/free';
+  }
+  return trimmed;
+}
+
+async function callChatCompletions(
+  endpoint: string,
+  apiKey: string,
+  model: string,
+  systemPrompt: string,
+  userPrompt: string,
+  signal: AbortSignal
+): Promise<{ ok: boolean; status: number; content: string | null }> {
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.2,
+      max_tokens: 650,
+      messages: [
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+    }),
+    signal,
+  });
+
+  if (!response.ok) {
+    return { ok: false, status: response.status, content: null };
+  }
+
+  const json = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
+  };
+  const content = json.choices?.[0]?.message?.content?.trim() || null;
+  return { ok: true, status: response.status, content };
+}
+
 export async function generateOpenAiCompatibleCompletion(
   systemPrompt: string,
   userPrompt: string,
@@ -19,41 +64,42 @@ export async function generateOpenAiCompatibleCompletion(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const endpoint = `${env.AI_BASE_URL.replace(/\/+$/, '')}/chat/completions`;
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${env.AI_EFFECTIVE_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: env.AI_MODEL,
-        temperature: 0.2,
-        max_tokens: 350,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: userPrompt },
-        ],
-      }),
-      signal: controller.signal,
-    });
+    const baseUrl = env.AI_BASE_URL.replace(/\/+$/, '');
+    const endpoint = `${baseUrl}/chat/completions`;
+    let model = normalizeModelId(env.AI_MODEL, baseUrl);
 
-    if (!response.ok) {
-      return null;
+    let result = await callChatCompletions(
+      endpoint,
+      env.AI_EFFECTIVE_API_KEY,
+      model,
+      systemPrompt,
+      userPrompt,
+      controller.signal
+    );
+
+    if (!result.ok && result.status === 400 && baseUrl.includes('openrouter.ai') && model !== 'openrouter/free') {
+      model = 'openrouter/free';
+      result = await callChatCompletions(
+        endpoint,
+        env.AI_EFFECTIVE_API_KEY,
+        model,
+        systemPrompt,
+        userPrompt,
+        controller.signal
+      );
     }
 
-    const json = (await response.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const content = json.choices?.[0]?.message?.content?.trim();
-    if (!content) {
+    if (!result.ok || !result.content) {
+      if (env.NODE_ENV !== 'test') {
+        console.warn(`AI provider returned status ${result.status}; using deterministic fallback.`);
+      }
       return null;
     }
 
     return {
-      content,
+      content: result.content,
       provider: env.AI_PROVIDER,
-      model: env.AI_MODEL,
+      model,
     };
   } catch {
     return null;
