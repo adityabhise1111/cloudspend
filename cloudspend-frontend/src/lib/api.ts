@@ -8,7 +8,10 @@ const rawBase =
   import.meta.env.VITE_API_BASE_URL ||
   'http://localhost:5000';
 
-export const API_BASE_URL = `${rawBase.replace(/\/+$/, '')}/api/v1`;
+const trimmedBase = rawBase.replace(/\/+$/, '');
+export const API_BASE_URL = trimmedBase.endsWith('/api/v1')
+  ? trimmedBase
+  : `${trimmedBase}/api/v1`;
 
 export function extractApiErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
