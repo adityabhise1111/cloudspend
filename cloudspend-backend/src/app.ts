@@ -2,9 +2,10 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { isDatabaseConnected } from './config/database';
+import { corsOptions } from './config/cors';
 import { env } from './config/env';
-import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { isDatabaseConnected } from './db/db';
+import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { aiRoutes } from './modules/ai/ai.routes';
 import { analyticsRoutes } from './modules/analytics/analytics.routes';
 import { anomalyRoutes } from './modules/anomalies/anomaly.routes';
@@ -16,24 +17,7 @@ export function createApp() {
   const app = express();
 
   app.use(helmet());
-  app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin) {
-          callback(null, true);
-          return;
-        }
-        if (env.CORS_ORIGIN_LIST.includes(origin) || env.NODE_ENV === 'test') {
-          callback(null, true);
-          return;
-        }
-        callback(new Error(`Origin ${origin} not allowed by CORS`));
-      },
-      credentials: true,
-      allowedHeaders: ['Content-Type', 'Authorization'],
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    })
-  );
+  app.use(cors(corsOptions));
 
   if (env.NODE_ENV !== 'test') {
     app.use(morgan('dev'));

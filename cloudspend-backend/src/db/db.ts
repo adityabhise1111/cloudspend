@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
-import { env } from './env';
+import { env } from '../config/env';
 
-export async function connectDatabase(uri: string = env.MONGODB_URI): Promise<typeof mongoose> {
+export async function connectToDB(uri: string = env.MONGODB_URI): Promise<typeof mongoose> {
   if (mongoose.connection.readyState === 1) {
     return mongoose;
   }
@@ -14,7 +14,7 @@ export async function connectDatabase(uri: string = env.MONGODB_URI): Promise<ty
   return mongoose;
 }
 
-export async function disconnectDatabase(): Promise<void> {
+export async function disconnectFromDB(): Promise<void> {
   if (mongoose.connection.readyState !== 0) {
     await mongoose.disconnect();
   }

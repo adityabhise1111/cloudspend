@@ -1,9 +1,9 @@
 import { createApp } from './app';
-import { connectDatabase } from './config/database';
 import { env } from './config/env';
+import { connectToDB } from './db/db';
 
 async function bootstrap() {
-  await connectDatabase();
+  await connectToDB();
   const app = createApp();
 
   app.listen(env.PORT, () => {

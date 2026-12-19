@@ -19,7 +19,7 @@ vi.mock('@clerk/express', async (importOriginal) => {
 });
 
 import { createApp } from '../src/app';
-import { connectDatabase, disconnectDatabase } from '../src/config/database';
+import { connectToDB, disconnectFromDB } from '../src/db/db';
 import { BillingRecordModel } from '../src/models/BillingRecord';
 import { BudgetModel } from '../src/models/Budget';
 import { ImportModel } from '../src/models/Import';
@@ -54,14 +54,14 @@ describe('CloudSpend REST API Integration Tests', () => {
   let budgetId = '';
 
   beforeAll(async () => {
-    await connectDatabase();
+    await connectToDB();
   });
 
   afterAll(async () => {
     await BillingRecordModel.deleteMany({ userId: { $in: [USER_A, USER_B] } });
     await ImportModel.deleteMany({ userId: { $in: [USER_A, USER_B] } });
     await BudgetModel.deleteMany({ userId: { $in: [USER_A, USER_B] } });
-    await disconnectDatabase();
+    await disconnectFromDB();
   });
 
   it('GET /health returns 200 ok', async () => {
