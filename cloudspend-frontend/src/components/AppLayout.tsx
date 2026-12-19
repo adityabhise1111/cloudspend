@@ -8,6 +8,7 @@ import {
   Menu,
   MessageSquareText,
   PiggyBank,
+  SlidersHorizontal,
   Upload,
   X,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/anomalies', label: 'Anomalies', icon: AlertTriangle },
   { to: '/budgets', label: 'Budgets', icon: PiggyBank },
+  { to: '/simulator', label: 'Cost Simulator', icon: SlidersHorizontal },
   { to: '/ask', label: 'Ask CloudSpend', icon: MessageSquareText },
 ];
 

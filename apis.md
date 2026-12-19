@@ -538,4 +538,5 @@ All authenticated frontend routes are wrapped in `ProtectedRoute` (`cloudspend-f
 | `/analytics` | `AnalyticsPage` | Protected | Date-range & currency filtering, service/project/env/day grouping chart & table, paginated billing records | `GET /api/v1/analytics/summary`, `GET /api/v1/billing/records` |
 | `/anomalies` | `AnomaliesPage` | Protected | Anomaly list with severity, baseline/actual/additional cost, supporting records & AI explanation | `GET /api/v1/anomalies`, `POST /api/v1/ai/explain-anomaly` |
 | `/budgets` | `BudgetsPage` | Protected | Create/delete monthly budgets, filter by month, view consumption & threshold status | `GET /api/v1/budgets`, `POST /api/v1/budgets`, `DELETE /api/v1/budgets/:id` |
+| `/simulator` | `SimulatorPage` | Protected | Interactive What-If Cost Simulator (% reduction, environment shutdown, commitment discount) | `GET /api/v1/analytics/summary` (`service`, `project`, `environment`) |
 | `/ask` | `AskPage` | Protected | Predefined Ask CloudSpend questions with AI answers & verified supporting JSON | `POST /api/v1/ai/ask` |

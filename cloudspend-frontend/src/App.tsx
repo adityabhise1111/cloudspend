@@ -7,6 +7,7 @@ import { AskPage } from './pages/AskPage';
 import { AuthPage } from './pages/AuthPage';
 import { BudgetsPage } from './pages/BudgetsPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { SimulatorPage } from './pages/SimulatorPage';
 import { UploadPage } from './pages/UploadPage';
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="analytics" element={<AnalyticsPage />} />
           <Route path="anomalies" element={<AnomaliesPage />} />
           <Route path="budgets" element={<BudgetsPage />} />
+          <Route path="simulator" element={<SimulatorPage />} />
           <Route path="ask" element={<AskPage />} />
         </Route>
 
