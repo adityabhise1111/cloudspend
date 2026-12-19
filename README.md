@@ -17,7 +17,7 @@ cloudspend/
 - `cloudspend-frontend/` is a React, Vite, and TypeScript application deployed independently to Vercel.
 - `cloudspend-backend/` is an Express and TypeScript application deployed independently to Render.
 - Each folder has its own `package.json`, lockfile, dependencies, scripts, environment variables, and tests.
-- The frontend and backend communicate only through documented REST endpoints under `/api/v1`.
+- The frontend and backend communicate only through documented REST endpoints under `/api/v1`. See [apis.md](./apis.md) for the complete backend REST API and frontend route reference.
 - MongoDB is provided by MongoDB Atlas. Authentication uses Clerk; API requests carry Clerk Bearer session tokens.
 
 ## Architecture
