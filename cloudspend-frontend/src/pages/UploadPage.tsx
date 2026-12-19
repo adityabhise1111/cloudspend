@@ -113,8 +113,8 @@ export function UploadPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Upload Billing CSV</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Upload Billing CSV</h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Upload FOCUS-formatted cloud billing exports (max 20 MB). Preview records before confirming import.
         </p>
       </div>
@@ -122,13 +122,13 @@ export function UploadPage() {
       {activeError && <ErrorAlert message={activeError} />}
 
       {importResult && (
-        <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+        <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+          <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <div>
             <p className="font-semibold">
               Import completed: {importResult.fileName}
             </p>
-            <p className="mt-1 text-xs text-emerald-800">
+            <p className="mt-1 text-xs text-emerald-800 dark:text-emerald-300">
               Inserted {importResult.insertedRows} records · Duplicates skipped:{' '}
               {importResult.duplicateRows} · Rejected: {importResult.rejectedRows}
             </p>
@@ -147,15 +147,15 @@ export function UploadPage() {
           onDrop={onDrop}
           className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-10 text-center transition-colors ${
             dragActive
-              ? 'border-indigo-500 bg-indigo-50/50'
-              : 'border-slate-300 bg-slate-50/50'
+              ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/40'
+              : 'border-slate-300 bg-slate-50/50 dark:border-slate-700 dark:bg-slate-800/40'
           }`}
         >
-          <Upload className="h-8 w-8 text-indigo-600" />
-          <p className="mt-3 text-sm font-medium text-slate-900">
+          <Upload className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+          <p className="mt-3 text-sm font-medium text-slate-900 dark:text-white">
             Drag and drop your billing CSV here, or browse
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Supports FOCUS CSV exports up to 20 MB
           </p>
           <label className="mt-4 cursor-pointer">
@@ -217,27 +217,27 @@ export function UploadPage() {
 
           <div className="space-y-4 p-5">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <div className="rounded-lg bg-slate-50 p-3">
-                <div className="text-xs text-slate-500">Billing Period</div>
-                <div className="mt-1 text-sm font-semibold text-slate-900">
+              <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                <div className="text-xs text-slate-500 dark:text-slate-400">Billing Period</div>
+                <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-white">
                   {formatDate(preview.periodStart)} – {formatDate(preview.periodEnd)}
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-50 p-3">
-                <div className="text-xs text-slate-500">Rows (Valid / Total)</div>
-                <div className="mt-1 text-sm font-semibold text-slate-900 tabular-nums">
+              <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                <div className="text-xs text-slate-500 dark:text-slate-400">Rows (Valid / Total)</div>
+                <div className="mt-1 text-sm font-semibold text-slate-900 tabular-nums dark:text-white">
                   {preview.validRows} / {preview.totalRows}
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-50 p-3">
-                <div className="text-xs text-slate-500">Rejected Rows</div>
-                <div className="mt-1 text-sm font-semibold text-slate-900 tabular-nums">
+              <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                <div className="text-xs text-slate-500 dark:text-slate-400">Rejected Rows</div>
+                <div className="mt-1 text-sm font-semibold text-slate-900 tabular-nums dark:text-white">
                   {preview.rejectedRows}
                 </div>
               </div>
-              <div className="rounded-lg bg-slate-50 p-3">
-                <div className="text-xs text-slate-500">Currency Totals</div>
-                <div className="mt-1 space-y-0.5 text-sm font-semibold text-slate-900 tabular-nums">
+              <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                <div className="text-xs text-slate-500 dark:text-slate-400">Currency Totals</div>
+                <div className="mt-1 space-y-0.5 text-sm font-semibold text-slate-900 tabular-nums dark:text-white">
                   {preview.currencySummary.map((c) => (
                     <div key={c.currency}>
                       {formatCurrency(c.totalCost, c.currency)} ({c.currency})
@@ -248,7 +248,7 @@ export function UploadPage() {
             </div>
 
             {preview.warnings.length > 0 && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
                 <p className="font-semibold">Validation Warnings</p>
                 <ul className="mt-1 list-disc space-y-0.5 pl-4">
                   {preview.warnings.map((w, idx) => (
@@ -260,7 +260,7 @@ export function UploadPage() {
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">
                   <tr>
                     <th className="px-3 py-2 font-medium">Date</th>
                     <th className="px-3 py-2 font-medium">Service</th>
@@ -270,16 +270,16 @@ export function UploadPage() {
                     <th className="px-3 py-2 text-right font-medium">Cost</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {preview.previewRecords.slice(0, 20).map((r, idx) => (
-                    <tr key={idx} className="hover:bg-slate-50">
-                      <td className="whitespace-nowrap px-3 py-2 text-slate-600">
+                    <tr key={idx} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                      <td className="whitespace-nowrap px-3 py-2 text-slate-600 dark:text-slate-400">
                         {formatDate(r.usageDate)}
                       </td>
-                      <td className="px-3 py-2 font-medium text-slate-900">{r.service}</td>
-                      <td className="px-3 py-2 text-slate-600">{r.project}</td>
-                      <td className="px-3 py-2 text-slate-600">{r.environment}</td>
-                      <td className="px-3 py-2 text-slate-600">{r.region || '—'}</td>
+                      <td className="px-3 py-2 font-medium text-slate-900 dark:text-white">{r.service}</td>
+                      <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{r.project}</td>
+                      <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{r.environment}</td>
+                      <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{r.region || '—'}</td>
                       <td className="whitespace-nowrap px-3 py-2 text-right font-medium tabular-nums">
                         {formatCurrency(r.cost, r.currency)}
                       </td>
@@ -308,7 +308,7 @@ export function UploadPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+              <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">File</th>
                   <th className="px-4 py-2.5 font-medium">Schema</th>
@@ -318,15 +318,15 @@ export function UploadPage() {
                   <th className="px-4 py-2.5 text-right font-medium">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {(importsQuery.data ?? []).map((imp) => (
-                  <tr key={imp.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 font-medium text-slate-900">{imp.fileName}</td>
-                    <td className="px-4 py-3 uppercase text-slate-600">{imp.sourceSchema}</td>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                  <tr key={imp.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                    <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{imp.fileName}</td>
+                    <td className="px-4 py-3 uppercase text-slate-600 dark:text-slate-400">{imp.sourceSchema}</td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-400">
                       {formatDate(imp.periodStart)} – {formatDate(imp.periodEnd)}
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-slate-700">
+                    <td className="px-4 py-3 tabular-nums text-slate-700 dark:text-slate-300">
                       {imp.insertedRows} / {imp.duplicateRows} / {imp.rejectedRows}
                     </td>
                     <td className="px-4 py-3">

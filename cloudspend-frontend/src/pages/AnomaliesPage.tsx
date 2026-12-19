@@ -63,8 +63,8 @@ export function AnomaliesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Spending Anomalies</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Spending Anomalies</h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Median + MAD over a 14-day historical window (min 7 observed days, ≥ 1.5x baseline, ≥ $5 additional cost). Latest date ({data.period?.excludedLatestDate || '—'}) excluded.
         </p>
       </div>
@@ -90,7 +90,7 @@ export function AnomaliesPage() {
                   className={`cursor-pointer p-4 transition-colors ${
                     isSelected
                       ? 'border-indigo-500 ring-1 ring-indigo-500'
-                      : 'hover:border-slate-300'
+                      : 'hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <div
@@ -110,24 +110,24 @@ export function AnomaliesPage() {
                         >
                           {a.severity.toUpperCase()}
                         </Badge>
-                        <span className="truncate font-semibold text-slate-900">
+                        <span className="truncate font-semibold text-slate-900 dark:text-white">
                           {a.service}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-500">
+                      <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                         Date: {a.date} · Observed history: {a.observedHistoricalDays} days
                       </p>
-                      <div className="mt-2 flex flex-wrap gap-4 text-xs tabular-nums text-slate-700">
+                      <div className="mt-2 flex flex-wrap gap-4 text-xs tabular-nums text-slate-700 dark:text-slate-300">
                         <span>Baseline: {formatCurrency(a.baselineCost, a.currency)}</span>
                         <span>Actual: {formatCurrency(a.actualCost, a.currency)}</span>
                       </div>
                     </div>
 
                     <div className="shrink-0 text-right tabular-nums">
-                      <div className="text-base font-bold text-rose-600">
+                      <div className="text-base font-bold text-rose-600 dark:text-rose-400">
                         +{formatCurrency(a.additionalCost, a.currency)}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {formatPercent(a.percentageIncrease)}
                       </div>
                       <Button size="sm" variant="secondary" className="mt-2">
@@ -143,7 +143,7 @@ export function AnomaliesPage() {
           {/* Investigation Panel */}
           <div className="lg:col-span-6">
             {!selected ? (
-              <Card className="p-8 text-center text-sm text-slate-500">
+              <Card className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
                 Select an anomaly to view its calculation breakdown, supporting billing records, and AI explanation.
               </Card>
             ) : (
@@ -154,26 +154,26 @@ export function AnomaliesPage() {
                 />
                 <div className="space-y-5 p-5">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="rounded-lg bg-slate-50 p-3">
-                      <div className="text-xs text-slate-500">Baseline</div>
+                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">Baseline</div>
                       <div className="mt-1 text-sm font-semibold tabular-nums">
                         {formatCurrency(selected.baselineCost, selected.currency)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50 p-3">
-                      <div className="text-xs text-slate-500">Actual</div>
+                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">Actual</div>
                       <div className="mt-1 text-sm font-semibold tabular-nums">
                         {formatCurrency(selected.actualCost, selected.currency)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-rose-50 p-3">
-                      <div className="text-xs text-rose-700">Additional Cost</div>
-                      <div className="mt-1 text-sm font-bold text-rose-700 tabular-nums">
+                    <div className="rounded-lg bg-rose-50 p-3 dark:bg-rose-950/60">
+                      <div className="text-xs text-rose-700 dark:text-rose-300">Additional Cost</div>
+                      <div className="mt-1 text-sm font-bold text-rose-700 tabular-nums dark:text-rose-300">
                         +{formatCurrency(selected.additionalCost, selected.currency)}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50 p-3">
-                      <div className="text-xs text-slate-500">MAD</div>
+                    <div className="rounded-lg bg-slate-50 p-3 dark:bg-slate-800/70">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">MAD</div>
                       <div className="mt-1 text-sm font-semibold tabular-nums">
                         {formatCurrency(selected.mad, selected.currency)}
                       </div>
@@ -181,10 +181,10 @@ export function AnomaliesPage() {
                   </div>
 
                   {/* AI Explanation */}
-                  <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
+                  <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-4 dark:border-indigo-900 dark:bg-indigo-950/40">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-900">
-                        <Sparkles className="h-4 w-4 text-indigo-600" />
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-indigo-900 dark:text-indigo-200">
+                        <Sparkles className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
                         <span>Anomaly Explanation</span>
                       </div>
                       {explainMutation.data && (
@@ -194,13 +194,13 @@ export function AnomaliesPage() {
                       )}
                     </div>
                     {explainMutation.isPending ? (
-                      <p className="mt-2 text-xs text-slate-600">Generating explanation...</p>
+                      <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">Generating explanation...</p>
                     ) : explainMutation.isError ? (
-                      <p className="mt-2 text-xs text-rose-600">
+                      <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">
                         {extractApiErrorMessage(explainMutation.error)}
                       </p>
                     ) : (
-                      <p className="mt-2 text-sm leading-relaxed text-slate-800">
+                      <p className="mt-2 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
                         {explainMutation.data?.explanation}
                       </p>
                     )}
@@ -208,12 +208,12 @@ export function AnomaliesPage() {
 
                   {/* Supporting Records */}
                   <div>
-                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       Top Supporting Records ({selected.supportingRecords.length})
                     </h4>
-                    <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200">
+                    <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-800">
                       <table className="w-full text-left text-xs">
-                        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                        <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">
                           <tr>
                             <th className="px-3 py-2 font-medium">Project / Env</th>
                             <th className="px-3 py-2 font-medium">Region</th>
@@ -221,14 +221,14 @@ export function AnomaliesPage() {
                             <th className="px-3 py-2 text-right font-medium">Cost</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                           {selected.supportingRecords.map((r) => (
                             <tr key={r.id}>
-                              <td className="px-3 py-2 text-slate-700">
+                              <td className="px-3 py-2 text-slate-700 dark:text-slate-300">
                                 {r.project} / {r.environment}
                               </td>
-                              <td className="px-3 py-2 text-slate-600">{r.region || '—'}</td>
-                              <td className="max-w-[140px] truncate px-3 py-2 text-slate-500">
+                              <td className="px-3 py-2 text-slate-600 dark:text-slate-400">{r.region || '—'}</td>
+                              <td className="max-w-[140px] truncate px-3 py-2 text-slate-500 dark:text-slate-400">
                                 {r.resourceId || r.usageType || '—'}
                               </td>
                               <td className="whitespace-nowrap px-3 py-2 text-right font-medium tabular-nums">

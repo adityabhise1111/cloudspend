@@ -103,8 +103,8 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Spending Overview</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Spending Overview</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Active billing period: {formatDate(summary.period?.from)} to{' '}
             {formatDate(summary.period?.to)}
             {summary.availableCurrencies.length > 1 &&
@@ -127,41 +127,41 @@ export function DashboardPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Total Period Spend</span>
-            <DollarSign className="h-4 w-4 text-indigo-600" />
+            <DollarSign className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
           </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
+          <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
             {formatCurrency(summary.currentPeriodTotal, currency)}
           </div>
           <div className="mt-1.5 flex items-center gap-1 text-xs">
             {pct !== null ? (
               <>
                 {pct >= 0 ? (
-                  <ArrowUpRight className="h-3.5 w-3.5 text-rose-600" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
                 ) : (
-                  <ArrowDownRight className="h-3.5 w-3.5 text-emerald-600" />
+                  <ArrowDownRight className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 )}
-                <span className={pct >= 0 ? 'font-medium text-rose-600' : 'font-medium text-emerald-600'}>
+                <span className={pct >= 0 ? 'font-medium text-rose-600 dark:text-rose-400' : 'font-medium text-emerald-600 dark:text-emerald-400'}>
                   {formatPercent(pct)}
                 </span>
-                <span className="text-slate-500">vs prev period</span>
+                <span className="text-slate-500 dark:text-slate-400">vs prev period</span>
               </>
             ) : (
-              <span className="text-slate-500">No previous period data</span>
+              <span className="text-slate-500 dark:text-slate-400">No previous period data</span>
             )}
           </div>
         </Card>
 
         <Card className="p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Top Service</span>
-            <Layers className="h-4 w-4 text-indigo-600" />
+            <Layers className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
           </div>
-          <div className="mt-2 truncate text-lg font-semibold text-slate-900">
+          <div className="mt-2 truncate text-lg font-semibold text-slate-900 dark:text-white">
             {summary.groupedSpending[0]?.key || '—'}
           </div>
-          <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
+          <div className="mt-1.5 text-xs text-slate-500 tabular-nums dark:text-slate-400">
             {summary.groupedSpending[0]
               ? `${formatCurrency(summary.groupedSpending[0].totalCost, currency)} (${summary.groupedSpending[0].percentageOfTotal}%)`
               : '—'}
@@ -169,30 +169,30 @@ export function DashboardPage() {
         </Card>
 
         <Card className="p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Detected Anomalies</span>
             <AlertTriangle className="h-4 w-4 text-amber-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
+          <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
             {anomalies.length}
           </div>
-          <div className="mt-1.5 text-xs text-slate-500">
-            <Link to="/anomalies" className="font-medium text-indigo-600 hover:underline">
+          <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <Link to="/anomalies" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
               {anomalies.length > 0 ? 'Investigate anomalies →' : 'View anomaly rules →'}
             </Link>
           </div>
         </Card>
 
         <Card className="p-5">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Active Budgets ({budgetMonth || '—'})</span>
-            <PiggyBank className="h-4 w-4 text-emerald-600" />
+            <PiggyBank className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
+          <div className="mt-2 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">
             {budgets.length}
           </div>
-          <div className="mt-1.5 text-xs text-slate-500">
-            <Link to="/budgets" className="font-medium text-indigo-600 hover:underline">
+          <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <Link to="/budgets" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">
               Manage budgets →
             </Link>
           </div>
@@ -244,15 +244,15 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card>
           <CardHeader title="Top Services" subtitle="By period cost" />
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {summary.groupedSpending.slice(0, 6).map((item) => (
               <div key={item.key} className="flex items-center justify-between px-5 py-3 text-sm">
-                <span className="truncate pr-3 font-medium text-slate-800">{item.key}</span>
+                <span className="truncate pr-3 font-medium text-slate-800 dark:text-slate-200">{item.key}</span>
                 <div className="shrink-0 text-right tabular-nums">
-                  <div className="font-semibold text-slate-900">
+                  <div className="font-semibold text-slate-900 dark:text-white">
                     {formatCurrency(item.totalCost, currency)}
                   </div>
-                  <div className="text-xs text-slate-500">{item.percentageOfTotal}%</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{item.percentageOfTotal}%</div>
                 </div>
               </div>
             ))}
@@ -261,15 +261,15 @@ export function DashboardPage() {
 
         <Card>
           <CardHeader title="Project Breakdown" subtitle="From normalized tags" />
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {(projectQuery.data?.groupedSpending ?? []).slice(0, 6).map((item) => (
               <div key={item.key} className="flex items-center justify-between px-5 py-3 text-sm">
-                <span className="truncate pr-3 font-medium text-slate-800">{item.key}</span>
+                <span className="truncate pr-3 font-medium text-slate-800 dark:text-slate-200">{item.key}</span>
                 <div className="shrink-0 text-right tabular-nums">
-                  <div className="font-semibold text-slate-900">
+                  <div className="font-semibold text-slate-900 dark:text-white">
                     {formatCurrency(item.totalCost, currency)}
                   </div>
-                  <div className="text-xs text-slate-500">{item.percentageOfTotal}%</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{item.percentageOfTotal}%</div>
                 </div>
               </div>
             ))}
@@ -278,15 +278,15 @@ export function DashboardPage() {
 
         <Card>
           <CardHeader title="Environment Breakdown" subtitle="From normalized tags" />
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {(envQuery.data?.groupedSpending ?? []).slice(0, 6).map((item) => (
               <div key={item.key} className="flex items-center justify-between px-5 py-3 text-sm">
-                <span className="truncate pr-3 font-medium text-slate-800">{item.key}</span>
+                <span className="truncate pr-3 font-medium text-slate-800 dark:text-slate-200">{item.key}</span>
                 <div className="shrink-0 text-right tabular-nums">
-                  <div className="font-semibold text-slate-900">
+                  <div className="font-semibold text-slate-900 dark:text-white">
                     {formatCurrency(item.totalCost, currency)}
                   </div>
-                  <div className="text-xs text-slate-500">{item.percentageOfTotal}%</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{item.percentageOfTotal}%</div>
                 </div>
               </div>
             ))}
@@ -301,14 +301,14 @@ export function DashboardPage() {
             title="Recent Anomalies"
             subtitle="Median + MAD 14-day baseline detection"
             action={
-              <Link to="/anomalies" className="text-xs font-medium text-indigo-600 hover:underline">
+              <Link to="/anomalies" className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                 View all
               </Link>
             }
           />
           <div className="p-5">
             {anomalies.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 No anomalies exceeded the detection threshold (1.5x baseline and ≥ $5 additional cost) in this period.
               </p>
             ) : (
@@ -316,7 +316,7 @@ export function DashboardPage() {
                 {anomalies.slice(0, 4).map((a) => (
                   <div
                     key={`${a.service}-${a.date}-${a.currency}`}
-                    className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 p-3"
+                    className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/60"
                   >
                     <div className="min-w-0 pr-3">
                       <div className="flex items-center gap-2">
@@ -331,20 +331,20 @@ export function DashboardPage() {
                         >
                           {a.severity.toUpperCase()}
                         </Badge>
-                        <span className="truncate text-sm font-semibold text-slate-900">
+                        <span className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                           {a.service}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {a.date} · Baseline {formatCurrency(a.baselineCost, a.currency)} → Actual{' '}
                         {formatCurrency(a.actualCost, a.currency)}
                       </p>
                     </div>
                     <div className="shrink-0 text-right tabular-nums">
-                      <div className="text-sm font-bold text-rose-600">
+                      <div className="text-sm font-bold text-rose-600 dark:text-rose-400">
                         +{formatCurrency(a.additionalCost, a.currency)}
                       </div>
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-slate-500 dark:text-slate-400">
                         {formatPercent(a.percentageIncrease)}
                       </div>
                     </div>
@@ -360,14 +360,14 @@ export function DashboardPage() {
             title="Budget Status"
             subtitle={budgetMonth ? `Month: ${budgetMonth}` : undefined}
             action={
-              <Link to="/budgets" className="text-xs font-medium text-indigo-600 hover:underline">
+              <Link to="/budgets" className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                 Manage
               </Link>
             }
           />
           <div className="p-5">
             {budgets.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 No budgets configured yet. Create a monthly budget to track spending thresholds.
               </p>
             ) : (
@@ -375,7 +375,7 @@ export function DashboardPage() {
                 {budgets.slice(0, 4).map((b) => (
                   <div key={b.id} className="space-y-1.5">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium text-slate-900">{b.name}</span>
+                      <span className="font-medium text-slate-900 dark:text-white">{b.name}</span>
                       <Badge
                         variant={
                           b.thresholdStatus === 'exceeded'
@@ -388,7 +388,7 @@ export function DashboardPage() {
                         {b.percentageConsumed.toFixed(0)}%
                       </Badge>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                       <div
                         className={`h-full rounded-full ${
                           b.thresholdStatus === 'exceeded'
@@ -400,7 +400,7 @@ export function DashboardPage() {
                         style={{ width: `${Math.min(100, Math.max(0, b.percentageConsumed))}%` }}
                       />
                     </div>
-                    <div className="flex justify-between text-xs text-slate-500 tabular-nums">
+                    <div className="flex justify-between text-xs text-slate-500 tabular-nums dark:text-slate-400">
                       <span>Spent: {formatCurrency(b.currentSpending, b.currency)}</span>
                       <span>Limit: {formatCurrency(b.amount, b.currency)}</span>
                     </div>

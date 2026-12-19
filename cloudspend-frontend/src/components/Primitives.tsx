@@ -4,7 +4,12 @@ import { cn } from '../utils/format';
 
 export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('rounded-xl border border-slate-200 bg-white shadow-xs', className)}>
+    <div
+      className={cn(
+        'rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900',
+        className
+      )}
+    >
       {children}
     </div>
   );
@@ -20,10 +25,10 @@ export function CardHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+    <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
       <div>
-        <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-        {subtitle && <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>}
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+        {subtitle && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
@@ -40,11 +45,16 @@ export function Badge({
   className?: string;
 }) {
   const styles = {
-    neutral: 'bg-slate-100 text-slate-700 border-slate-200',
-    success: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    warning: 'bg-amber-50 text-amber-700 border-amber-200',
-    danger: 'bg-rose-50 text-rose-700 border-rose-200',
-    info: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    neutral:
+      'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+    success:
+      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+    warning:
+      'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+    danger:
+      'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+    info:
+      'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800',
   };
 
   return (
@@ -73,9 +83,11 @@ export function Button({
 }) {
   const variants = {
     primary: 'bg-indigo-600 text-white hover:bg-indigo-700 border-transparent',
-    secondary: 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50',
+    secondary:
+      'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700 dark:hover:bg-slate-700',
     danger: 'bg-rose-600 text-white hover:bg-rose-700 border-transparent',
-    ghost: 'bg-transparent text-slate-600 hover:bg-slate-100 border-transparent',
+    ghost:
+      'bg-transparent text-slate-600 hover:bg-slate-100 border-transparent dark:text-slate-300 dark:hover:bg-slate-800',
   };
   const sizes = {
     sm: 'px-2.5 py-1.5 text-xs',
@@ -100,8 +112,8 @@ export function Button({
 
 export function LoadingState({ label = 'Loading...' }: { label?: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-slate-500">
-      <Loader2 className="h-6 w-6 animate-spin text-indigo-600" />
+    <div className="flex flex-col items-center justify-center py-16 text-slate-500 dark:text-slate-400">
+      <Loader2 className="h-6 w-6 animate-spin text-indigo-600 dark:text-indigo-400" />
       <p className="mt-2.5 text-sm">{label}</p>
     </div>
   );
@@ -109,8 +121,8 @@ export function LoadingState({ label = 'Loading...' }: { label?: string }) {
 
 export function ErrorAlert({ message }: { message: string }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
-      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+    <div className="flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
       <span>{message}</span>
     </div>
   );
@@ -129,9 +141,13 @@ export function EmptyState({
 }) {
   return (
     <Card className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      {icon && <div className="mb-3 rounded-full bg-slate-100 p-3 text-slate-500">{icon}</div>}
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1 max-w-md text-sm text-slate-500">{description}</p>
+      {icon && (
+        <div className="mb-3 rounded-full bg-slate-100 p-3 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+          {icon}
+        </div>
+      )}
+      <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
+      <p className="mt-1 max-w-md text-sm text-slate-500 dark:text-slate-400">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </Card>
   );

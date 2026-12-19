@@ -65,8 +65,8 @@ export function AskPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">Ask CloudSpend</h1>
-        <p className="text-xs text-slate-500">
+        <h1 className="text-xl font-bold text-slate-900 dark:text-white">Ask CloudSpend</h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
           Select a predefined question. CloudSpend calculates verified numbers from MongoDB first, then summarizes them.
         </p>
       </div>
@@ -78,11 +78,11 @@ export function AskPage() {
             className={`p-4 transition-colors ${
               activeType === q.type
                 ? 'border-indigo-500 ring-1 ring-indigo-500'
-                : 'hover:border-slate-300'
+                : 'hover:border-slate-300 dark:hover:border-slate-700'
             }`}
           >
-            <h3 className="text-sm font-semibold text-slate-900">{q.label}</h3>
-            <p className="mt-1 text-xs text-slate-500">{q.description}</p>
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{q.label}</h3>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{q.description}</p>
             <Button
               size="sm"
               variant={activeType === q.type ? 'primary' : 'secondary'}
@@ -102,7 +102,7 @@ export function AskPage() {
       )}
 
       {askMutation.isPending && (
-        <Card className="p-6 text-sm text-slate-600">
+        <Card className="p-6 text-sm text-slate-600 dark:text-slate-300">
           Calculating verified metrics and generating answer...
         </Card>
       )}
@@ -119,11 +119,11 @@ export function AskPage() {
             }
           />
           <div className="space-y-4 p-5">
-            <p className="text-sm leading-relaxed text-slate-900">
+            <p className="text-sm leading-relaxed text-slate-900 dark:text-slate-100">
               {askMutation.data.answer}
             </p>
             <div>
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                 Verified Supporting Data
               </h4>
               <pre className="max-h-72 overflow-auto rounded-lg bg-slate-900 p-4 text-xs text-slate-100">

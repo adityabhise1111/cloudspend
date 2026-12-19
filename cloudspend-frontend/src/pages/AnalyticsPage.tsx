@@ -83,8 +83,8 @@ export function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Spending Analytics</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Spending Analytics</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Period: {formatDate(summary.period?.from)} to {formatDate(summary.period?.to)}
           </p>
         </div>
@@ -93,7 +93,7 @@ export function AnalyticsPage() {
           <select
             value={groupBy}
             onChange={(e) => setGroupBy(e.target.value as GroupByOption)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="service">Group by Service</option>
             <option value="project">Group by Project</option>
@@ -108,7 +108,7 @@ export function AnalyticsPage() {
               setFrom(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm"
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             aria-label="From date"
           />
           <input
@@ -118,14 +118,14 @@ export function AnalyticsPage() {
               setTo(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm"
+            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             aria-label="To date"
           />
           {summary.availableCurrencies.length > 1 && (
             <select
               value={currency || activeCurrency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               {summary.availableCurrencies.map((c) => (
                 <option key={c} value={c}>
@@ -190,7 +190,7 @@ export function AnalyticsPage() {
         <CardHeader title="Grouped Breakdown" />
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">
               <tr>
                 <th className="px-4 py-2.5 font-medium capitalize">{groupBy}</th>
                 <th className="px-4 py-2.5 text-right font-medium">Records</th>
@@ -198,17 +198,17 @@ export function AnalyticsPage() {
                 <th className="px-4 py-2.5 text-right font-medium">Total Cost</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {summary.groupedSpending.map((row) => (
-                <tr key={row.key} className="hover:bg-slate-50">
-                  <td className="px-4 py-2.5 font-medium text-slate-900">{row.key}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-slate-600">
+                <tr key={row.key} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-white">{row.key}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-slate-600 dark:text-slate-400">
                     {row.recordCount}
                   </td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-slate-600">
+                  <td className="px-4 py-2.5 text-right tabular-nums text-slate-600 dark:text-slate-400">
                     {row.percentageOfTotal}%
                   </td>
-                  <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-slate-900">
+                  <td className="px-4 py-2.5 text-right font-semibold tabular-nums text-slate-900 dark:text-white">
                     {formatCurrency(row.totalCost, row.currency)}
                   </td>
                 </tr>
@@ -248,7 +248,7 @@ export function AnalyticsPage() {
         />
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
+            <thead className="border-b border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-300">
               <tr>
                 <th className="px-4 py-2.5 font-medium">Date</th>
                 <th className="px-4 py-2.5 font-medium">Service</th>
@@ -258,16 +258,16 @@ export function AnalyticsPage() {
                 <th className="px-4 py-2.5 text-right font-medium">Cost</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {records.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="whitespace-nowrap px-4 py-2.5 text-slate-600">
+                <tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+                  <td className="whitespace-nowrap px-4 py-2.5 text-slate-600 dark:text-slate-400">
                     {formatDate(r.usageDate)}
                   </td>
-                  <td className="px-4 py-2.5 font-medium text-slate-900">{r.service}</td>
-                  <td className="px-4 py-2.5 text-slate-600">{r.project}</td>
-                  <td className="px-4 py-2.5 text-slate-600">{r.environment}</td>
-                  <td className="max-w-xs truncate px-4 py-2.5 text-slate-500">
+                  <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-white">{r.service}</td>
+                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-400">{r.project}</td>
+                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-400">{r.environment}</td>
+                  <td className="max-w-xs truncate px-4 py-2.5 text-slate-500 dark:text-slate-400">
                     {r.resourceId || '—'}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5 text-right font-semibold tabular-nums">

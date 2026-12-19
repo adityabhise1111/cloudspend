@@ -73,8 +73,8 @@ export function BudgetsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Monthly Budgets</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Monthly Budgets</h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Track spending against monthly limits. Default month uses the latest month in your imported data ({activeMonth || '—'}).
           </p>
         </div>
@@ -84,7 +84,7 @@ export function BudgetsPage() {
             type="month"
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             aria-label="Filter budget month"
           />
           {month && (
@@ -108,18 +108,18 @@ export function BudgetsPage() {
         <CardHeader title="Create Budget" subtitle="Set an overall, service, project, or environment limit" />
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Budget Name</label>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Budget Name</label>
             <input
               type="text"
               required
               placeholder="e.g. Production Budget"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Monthly Limit</label>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Monthly Limit</label>
             <input
               type="number"
               required
@@ -127,25 +127,25 @@ export function BudgetsPage() {
               step="0.01"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Currency</label>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Currency</label>
             <input
               type="text"
               required
               value={currency}
               onChange={(e) => setCurrency(e.target.value)}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm uppercase"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm uppercase dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Scope</label>
+            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">Scope</label>
             <select
               value={scopeType}
               onChange={(e) => setScopeType(e.target.value as ScopeType)}
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <option value="overall">Overall</option>
               <option value="service">Service</option>
@@ -161,7 +161,7 @@ export function BudgetsPage() {
                 placeholder={`Enter ${scopeType}`}
                 value={scopeValue}
                 onChange={(e) => setScopeValue(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
               />
             )}
             <Button type="submit" disabled={createMutation.isPending} className="shrink-0">
@@ -188,7 +188,7 @@ export function BudgetsPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-slate-900">{b.name}</h3>
+                    <h3 className="font-semibold text-slate-900 dark:text-white">{b.name}</h3>
                     <Badge
                       variant={
                         b.thresholdStatus === 'exceeded'
@@ -201,7 +201,7 @@ export function BudgetsPage() {
                       {b.thresholdStatus.toUpperCase()}
                     </Badge>
                   </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     Scope: {b.scope.type}
                     {b.scope.value ? ` = ${b.scope.value}` : ''} · Month: {b.month}
                   </p>
@@ -212,12 +212,12 @@ export function BudgetsPage() {
                   onClick={() => deleteMutation.mutate(b.id)}
                   aria-label={`Delete ${b.name}`}
                 >
-                  <Trash2 className="h-4 w-4 text-rose-600" />
+                  <Trash2 className="h-4 w-4 text-rose-600 dark:text-rose-400" />
                 </Button>
               </div>
 
               <div className="mt-4 space-y-2">
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                   <div
                     className={`h-full rounded-full ${
                       b.thresholdStatus === 'exceeded'
@@ -229,7 +229,7 @@ export function BudgetsPage() {
                     style={{ width: `${Math.min(100, Math.max(0, b.percentageConsumed))}%` }}
                   />
                 </div>
-                <div className="flex justify-between text-xs tabular-nums text-slate-600">
+                <div className="flex justify-between text-xs tabular-nums text-slate-600 dark:text-slate-400">
                   <span>
                     Spent: <strong>{formatCurrency(b.currentSpending, b.currency)}</strong> (
                     {b.percentageConsumed.toFixed(1)}%)
