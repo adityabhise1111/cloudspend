@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../config/env';
-import { askQuestionController, explainAnomalyController } from '../controllers/ai.controller';
+import { askQuestionController, chatController, explainAnomalyController } from '../controllers/ai.controller';
 import { AuthenticatedRequest, requireClerkAuth } from '../middlewares/auth.middleware';
 import { validateRequest } from '../middlewares/validate.middleware';
 
@@ -46,7 +46,22 @@ const askSchema = z.object({
   currency: z.string().optional(),
 });
 
+const chatSchema = z.object({
+  message: z.string().trim().min(1).max(1000),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().min(1).max(2000),
+      })
+    )
+    .max(10)
+    .optional(),
+  currency: z.string().optional(),
+});
+
 router.post('/explain-anomaly', validateRequest({ body: explainAnomalySchema }), explainAnomalyController);
 router.post('/ask', validateRequest({ body: askSchema }), askQuestionController);
+router.post('/chat', validateRequest({ body: chatSchema }), chatController);
 
 export default router;

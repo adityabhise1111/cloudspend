@@ -163,6 +163,22 @@ describe('CloudSpend REST API Integration Tests', () => {
 
     expect(askRes.status).toBe(200);
     expect(askRes.body.data.answer).toBeTruthy();
+
+    const chatRes = await request(app)
+      .post('/api/v1/ai/chat')
+      .set('Authorization', 'Bearer token-user-a')
+      .send({ message: 'What is my biggest spending concern?' });
+
+    expect(chatRes.status).toBe(200);
+    expect(chatRes.body.data.reply).toBeTruthy();
+    expect(chatRes.body.data.hasData).toBe(true);
+
+    const invalidChatRes = await request(app)
+      .post('/api/v1/ai/chat')
+      .set('Authorization', 'Bearer token-user-a')
+      .send({ message: '   ' });
+
+    expect(invalidChatRes.status).toBe(400);
   });
 
   it('creates, lists with latest dataset month, and deletes budgets', async () => {

@@ -1,8 +1,10 @@
 import { BillingRecordModel } from '../model/billingRecord.model';
 import { getAnalyticsSummary } from './analytics.service';
 import { computeMad, computeMedian, getAnomaliesForUser, SupportingRecordItem } from './anomaly.service';
+import { listUserImports } from './billing.service';
+import { listBudgetsWithStatus } from './budget.service';
 import { AppError } from '../utils/apiResponse';
-import { generateOpenAiCompatibleCompletion } from '../utils/llmClient';
+import { generateOpenAiCompatibleChat, generateOpenAiCompatibleCompletion, LlmChatMessage } from '../utils/llmClient';
 
 export type PresetQuestionType =
   | 'top_service'
@@ -224,5 +226,182 @@ export async function answerPresetQuestion(
     usedFallback: !aiResult,
     provider: aiResult ? `${aiResult.provider}:${aiResult.model}` : 'deterministic-fallback',
     supportingData,
+  };
+}
+
+export interface ChatTurnInput {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface ChatAssistantResult {
+  reply: string;
+  usedFallback: boolean;
+  provider: string;
+  hasData: boolean;
+  period: { from: string; to: string } | null;
+}
+
+function buildFallbackChatReply(
+  message: string,
+  snapshot: {
+    currency: string | null;
+    currentPeriodTotal: number;
+    previousPeriodTotal: number;
+    percentageChange: number | null;
+    topServices: Array<{ key: string; totalCost: number; percentageOfTotal: number }>;
+    environments: Array<{ key: string; totalCost: number; percentageOfTotal: number }>;
+    projects: Array<{ key: string; totalCost: number; percentageOfTotal: number }>;
+    anomalies: Array<{ service: string; date: string; actualCost: number; baselineCost: number; additionalCost: number; severity: string; currency: string }>;
+    budgets: Array<{ name: string; amount: number; currentSpending: number; percentageConsumed: number; thresholdStatus: string; currency: string }>;
+  }
+): string {
+  const q = message.toLowerCase();
+  const curr = snapshot.currency || 'USD';
+
+  if (q.includes('budget')) {
+    if (snapshot.budgets.length === 0) {
+      return 'No budgets are configured yet. You can create a monthly budget on the Budgets page.';
+    }
+    const summary = snapshot.budgets
+      .slice(0, 3)
+      .map((b) => `${b.name}: ${b.currentSpending.toFixed(2)} / ${b.amount.toFixed(2)} ${b.currency} (${b.percentageConsumed.toFixed(1)}%, ${b.thresholdStatus})`)
+      .join('; ');
+    return `Current budget status: ${summary}.`;
+  }
+
+  if (q.includes('anomal') || q.includes('spike') || q.includes('concern') || q.includes('unusual')) {
+    if (snapshot.anomalies.length === 0) {
+      return `No spending anomalies exceeded the detection threshold in this period. Total spend is ${snapshot.currentPeriodTotal.toFixed(2)} ${curr}.`;
+    }
+    const top = snapshot.anomalies[0];
+    return `Top anomaly: ${top.service} on ${top.date} (${top.severity} severity) reached ${top.actualCost.toFixed(2)} ${top.currency} vs. a ${top.baselineCost.toFixed(2)} ${top.currency} baseline (+${top.additionalCost.toFixed(2)} ${top.currency}).`;
+  }
+
+  if (q.includes('env')) {
+    const topEnv = snapshot.environments[0];
+    return topEnv
+      ? `Top environment is ${topEnv.key} at ${topEnv.totalCost.toFixed(2)} ${curr} (${topEnv.percentageOfTotal}% of total period spend).`
+      : 'No environment breakdown is available.';
+  }
+
+  if (q.includes('project') || q.includes('app')) {
+    const topProj = snapshot.projects[0];
+    return topProj
+      ? `Top project is ${topProj.key} at ${topProj.totalCost.toFixed(2)} ${curr} (${topProj.percentageOfTotal}% of total period spend).`
+      : 'No project breakdown is available.';
+  }
+
+  const topSvc = snapshot.topServices[0];
+  const changeText =
+    snapshot.percentageChange !== null
+      ? ` (${snapshot.percentageChange >= 0 ? '+' : ''}${snapshot.percentageChange.toFixed(1)}% vs previous period)`
+      : '';
+  return `Total spending in the active period is ${snapshot.currentPeriodTotal.toFixed(2)} ${curr}${changeText}.${topSvc ? ` Top service is ${topSvc.key} at ${topSvc.totalCost.toFixed(2)} ${curr} (${topSvc.percentageOfTotal}%).` : ''}${snapshot.anomalies.length > 0 ? ` ${snapshot.anomalies.length} anomaly alert(s) detected.` : ''}`;
+}
+
+export async function chatWithSpendAssistant(
+  userId: string,
+  message: string,
+  history: ChatTurnInput[] = [],
+  currency?: string
+): Promise<ChatAssistantResult> {
+  const [serviceSummary, projectSummary, envSummary, anomalyRes, budgetRes, imports] = await Promise.all([
+    getAnalyticsSummary(userId, { groupBy: 'service', currency }),
+    getAnalyticsSummary(userId, { groupBy: 'project', currency }),
+    getAnalyticsSummary(userId, { groupBy: 'environment', currency }),
+    getAnomaliesForUser(userId, {}),
+    listBudgetsWithStatus(userId),
+    listUserImports(userId),
+  ]);
+
+  if (!serviceSummary.hasData) {
+    return {
+      reply: 'You have not imported any billing CSVs yet. Go to Upload CSV to import a FOCUS billing file, and then I can answer questions about your spending, anomalies, and budgets.',
+      usedFallback: true,
+      provider: 'deterministic-fallback',
+      hasData: false,
+      period: null,
+    };
+  }
+
+  const snapshot = {
+    period: serviceSummary.period,
+    currency: serviceSummary.currency,
+    availableCurrencies: serviceSummary.availableCurrencies,
+    currentPeriodTotal: serviceSummary.currentPeriodTotal,
+    previousPeriodTotal: serviceSummary.previousPeriodTotal,
+    percentageChange: serviceSummary.percentageChange,
+    currencyTotals: serviceSummary.currencyTotals,
+    topServices: serviceSummary.groupedSpending.slice(0, 12),
+    projects: projectSummary.groupedSpending.slice(0, 10),
+    environments: envSummary.groupedSpending.slice(0, 10),
+    dailySpending: serviceSummary.dailySpending.slice(-31),
+    anomalies: anomalyRes.anomalies.slice(0, 10).map((a) => ({
+      service: a.service,
+      date: a.date,
+      currency: a.currency,
+      actualCost: a.actualCost,
+      baselineCost: a.baselineCost,
+      additionalCost: a.additionalCost,
+      percentageIncrease: a.percentageIncrease,
+      severity: a.severity,
+      topRecord: a.supportingRecords[0]
+        ? {
+            project: a.supportingRecords[0].project,
+            environment: a.supportingRecords[0].environment,
+            region: a.supportingRecords[0].region,
+            chargeDescription: a.supportingRecords[0].chargeDescription,
+            cost: a.supportingRecords[0].cost,
+          }
+        : null,
+    })),
+    budgets: budgetRes.budgets.map((b) => ({
+      name: b.name,
+      month: b.month,
+      amount: b.amount,
+      currency: b.currency,
+      scope: b.scope,
+      currentSpending: b.currentSpending,
+      remainingAmount: b.remainingAmount,
+      percentageConsumed: b.percentageConsumed,
+      thresholdStatus: b.thresholdStatus,
+    })),
+    imports: imports.slice(0, 5).map((i) => ({
+      fileName: i.fileName,
+      insertedRows: i.insertedRows,
+      periodStart: i.periodStart,
+      periodEnd: i.periodEnd,
+    })),
+  };
+
+  const chatSystemPrompt = [
+    'You are CloudSpend Assistant, a helpful cloud-finance analyst embedded in the CloudSpend app.',
+    'Answer the user question using ONLY the verified MongoDB Spend Snapshot below.',
+    'Never invent numbers, services, dates, or resources not present in the snapshot.',
+    'If the requested detail is not in the snapshot, state that clearly.',
+    'Keep answers concise (2-5 sentences) and actionable.',
+    `VERIFIED SPEND SNAPSHOT: ${JSON.stringify(snapshot)}`,
+  ].join('\n');
+
+  const recentHistory: LlmChatMessage[] = history.slice(-6).map((h) => ({
+    role: h.role,
+    content: h.content,
+  }));
+
+  const aiResult = await generateOpenAiCompatibleChat([
+    { role: 'system', content: chatSystemPrompt },
+    ...recentHistory,
+    { role: 'user', content: message.trim() },
+  ]);
+
+  return {
+    reply: aiResult ? aiResult.content : buildFallbackChatReply(message, snapshot),
+    usedFallback: !aiResult,
+    provider: aiResult ? `${aiResult.provider}:${aiResult.model}` : 'deterministic-fallback',
+    hasData: true,
+    period: serviceSummary.period
+      ? { from: serviceSummary.period.from, to: serviceSummary.period.to }
+      : null,
   };
 }

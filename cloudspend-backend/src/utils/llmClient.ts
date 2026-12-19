@@ -14,12 +14,16 @@ function normalizeModelId(model: string, baseUrl: string): string {
   return trimmed;
 }
 
+export interface LlmChatMessage {
+  role: 'system' | 'user' | 'assistant';
+  content: string;
+}
+
 async function callChatCompletions(
   endpoint: string,
   apiKey: string,
   model: string,
-  systemPrompt: string,
-  userPrompt: string,
+  messages: LlmChatMessage[],
   signal: AbortSignal
 ): Promise<{ ok: boolean; status: number; content: string | null }> {
   const response = await fetch(endpoint, {
@@ -31,11 +35,8 @@ async function callChatCompletions(
     body: JSON.stringify({
       model,
       temperature: 0.2,
-      max_tokens: 650,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
+      max_tokens: 750,
+      messages,
     }),
     signal,
   });
@@ -51,10 +52,9 @@ async function callChatCompletions(
   return { ok: true, status: response.status, content };
 }
 
-export async function generateOpenAiCompatibleCompletion(
-  systemPrompt: string,
-  userPrompt: string,
-  timeoutMs: number = 10000
+export async function generateOpenAiCompatibleChat(
+  messages: LlmChatMessage[],
+  timeoutMs: number = 12000
 ): Promise<AiCompletionResult | null> {
   if (!env.AI_EFFECTIVE_API_KEY || !env.AI_BASE_URL) {
     return null;
@@ -72,8 +72,7 @@ export async function generateOpenAiCompatibleCompletion(
       endpoint,
       env.AI_EFFECTIVE_API_KEY,
       model,
-      systemPrompt,
-      userPrompt,
+      messages,
       controller.signal
     );
 
@@ -83,8 +82,7 @@ export async function generateOpenAiCompatibleCompletion(
         endpoint,
         env.AI_EFFECTIVE_API_KEY,
         model,
-        systemPrompt,
-        userPrompt,
+        messages,
         controller.signal
       );
     }
@@ -106,4 +104,18 @@ export async function generateOpenAiCompatibleCompletion(
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function generateOpenAiCompatibleCompletion(
+  systemPrompt: string,
+  userPrompt: string,
+  timeoutMs: number = 12000
+): Promise<AiCompletionResult | null> {
+  return generateOpenAiCompatibleChat(
+    [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ],
+    timeoutMs
+  );
 }
