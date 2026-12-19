@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { AuthenticatedRequest, getAuthenticatedUserId } from '../middlewares/auth.middleware';
 import { AnalyticsGroupBy, getAnalyticsSummary } from '../services/analytics.service';
+import { CostAuditQuery, getCostAuditForUser } from '../services/costAudit.service';
 import { sendSuccess } from '../utils/apiResponse';
 
 export async function getAnalyticsSummaryController(
@@ -17,4 +18,14 @@ export async function getAnalyticsSummaryController(
 
   const summary = await getAnalyticsSummary(userId, query);
   return sendSuccess(res, summary);
+}
+
+export async function getCostAuditController(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<Response> {
+  const userId = getAuthenticatedUserId(req);
+  const query = res.locals.validated.query as CostAuditQuery;
+  const result = await getCostAuditForUser(userId, query);
+  return sendSuccess(res, result);
 }
