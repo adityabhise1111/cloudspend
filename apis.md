@@ -297,6 +297,17 @@ Classifies networking charges (`nat_gateway`, `cross_az_transfer`, `cross_region
   - `environment` *(optional string)*
 - **Returns (`200 OK`):** `hasData`, `currency`, `availableCurrencies`, `period`, `calculationBasis`, `summary` (`totalSpend`, `positiveTotalSpend`, `creditsTotal`, `creditRecordCount`, `networkSpend`, `nonNetworkSpend`, `networkSpendPercentage`, `categoriesDetected`), and `categories` (each with `category`, `label`, `cost`, `recordCount`, `percentageOfTotalSpend`, `recommendation`, `investigationSteps`, `topResources`, `services`, `regions`, `supportingRecords`).
 
+#### `GET /api/v1/analytics/cost-drivers`
+Computes period-over-period cost attribution across a selected dimension (`service`, `resourceId`, `project`, `environment`, `region`, `provider`), including net differences, percentage changes (`null` when previous cost is `0`), contribution percentages, and change classifications (`increased`, `decreased`, `unchanged`, `newly_observed`, `no_longer_observed`).
+
+- **Auth:** Required (`Bearer <token>`)
+- **Accepts (Query Params):**
+  - `startDate`, `endDate`, `comparisonStartDate`, `comparisonEndDate` *(optional `YYYY-MM-DD` or ISO timestamps)*
+  - `currency` *(optional currency code)*
+  - `groupBy` *(optional: `service` | `resourceId` | `project` | `environment` | `region` | `provider`, default `service`)*
+  - `service`, `project`, `environment`, `provider`, `region` *(optional drill-down filters)*
+- **Returns (`200 OK`):** `hasData`, `insufficientHistory`, `currency`, `availableCurrencies`, `groupBy`, `period`, `summary` (`previousCost`, `currentCost`, `difference`, `percentageChange`), and `drivers` array.
+
 ---
 
 ### 3.4 Anomalies

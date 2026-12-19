@@ -289,3 +289,49 @@ export interface CostAuditResult {
   };
   categories: CostAuditCategoryFinding[];
 }
+
+export type CostDriverGroupBy =
+  | 'service'
+  | 'resourceId'
+  | 'project'
+  | 'environment'
+  | 'region'
+  | 'provider';
+
+export type CostDriverClassification =
+  | 'increased'
+  | 'decreased'
+  | 'unchanged'
+  | 'newly_observed'
+  | 'no_longer_observed';
+
+export interface CostDriverItem {
+  name: string;
+  previousCost: number;
+  currentCost: number;
+  difference: number;
+  percentageChange: number | null;
+  contributionPercentage: number | null;
+  classification: CostDriverClassification;
+}
+
+export interface CostDriversResult {
+  hasData: boolean;
+  insufficientHistory: boolean;
+  currency: string | null;
+  availableCurrencies: string[];
+  groupBy: CostDriverGroupBy;
+  period: {
+    currentFrom: string;
+    currentTo: string;
+    previousFrom: string;
+    previousTo: string;
+  } | null;
+  summary: {
+    previousCost: number;
+    currentCost: number;
+    difference: number;
+    percentageChange: number | null;
+  };
+  drivers: CostDriverItem[];
+}

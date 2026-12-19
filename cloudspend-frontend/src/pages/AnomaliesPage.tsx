@@ -209,6 +209,28 @@ export function AnomaliesPage() {
                   {/* Supporting Records */}
                   <div>
                     <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                      Observed Resource Contributors on {selected.date}
+                    </h4>
+                    <div className="mb-4 flex flex-wrap gap-2">
+                      {Array.from(
+                        selected.supportingRecords
+                          .reduce((map, r) => {
+                            const key = r.resourceId?.trim() || 'Unknown Resource';
+                            map.set(key, (map.get(key) ?? 0) + r.cost);
+                            return map;
+                          }, new Map<string, number>())
+                          .entries()
+                      )
+                        .slice(0, 5)
+                        .map(([resId, cost]) => (
+                          <Badge key={resId} variant="neutral" className="font-mono text-[11px]">
+                            {resId.length > 32 ? `${resId.slice(0, 32)}…` : resId}:{' '}
+                            {formatCurrency(cost, selected.currency)}
+                          </Badge>
+                        ))}
+                    </div>
+
+                    <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                       Top Supporting Records ({selected.supportingRecords.length})
                     </h4>
                     <div className="max-h-64 overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-800">

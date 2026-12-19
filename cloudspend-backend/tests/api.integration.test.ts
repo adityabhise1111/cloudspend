@@ -139,6 +139,26 @@ describe('CloudSpend REST API Integration Tests', () => {
     expect(auditRes.body.data.summary.networkSpend).toBeGreaterThan(0);
     expect(auditRes.body.data.categories.length).toBeGreaterThan(0);
 
+    const driversRes = await request(app)
+      .get('/api/v1/analytics/cost-drivers?groupBy=service')
+      .set('Authorization', 'Bearer token-user-a');
+
+    expect(driversRes.status).toBe(200);
+    expect(driversRes.body.data.hasData).toBe(true);
+    expect(driversRes.body.data.drivers.length).toBeGreaterThan(0);
+
+    const drillRes = await request(app)
+      .get('/api/v1/analytics/cost-drivers?groupBy=resourceId&service=Amazon%20Elastic%20Compute%20Cloud')
+      .set('Authorization', 'Bearer token-user-a');
+
+    expect(drillRes.status).toBe(200);
+    expect(drillRes.body.data.groupBy).toBe('resourceId');
+
+    const badDriverRes = await request(app)
+      .get('/api/v1/analytics/cost-drivers?groupBy=invalidField')
+      .set('Authorization', 'Bearer token-user-a');
+    expect(badDriverRes.status).toBe(400);
+
     const anomalyRes = await request(app)
       .get('/api/v1/anomalies')
       .set('Authorization', 'Bearer token-user-a');

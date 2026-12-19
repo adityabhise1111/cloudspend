@@ -502,6 +502,35 @@
               }
             }
           ]
+        },
+        {
+          "name": "Cost Driver Analysis (By Service)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/v1/analytics/cost-drivers?groupBy=service",
+              "host": ["{{BASE_URL}}"],
+              "path": ["api", "v1", "analytics", "cost-drivers"],
+              "query": [{ "key": "groupBy", "value": "service" }]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Returns drivers array and summary', function () {",
+                  "  const d = pm.response.json().data;",
+                  "  pm.expect(d).to.have.property('summary');",
+                  "  pm.expect(d.drivers).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
