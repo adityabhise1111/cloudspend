@@ -7,10 +7,10 @@ import { env } from './config/env';
 import { isDatabaseConnected } from './db/db';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { aiRoutes } from './modules/ai/ai.routes';
-import { budgetRoutes } from './modules/budgets/budget.routes';
 import analyticsRoutes from './routes/analytics.routes';
 import anomalyRoutes from './routes/anomaly.routes';
 import billingRoutes from './routes/billing.routes';
+import budgetRoutes from './routes/budget.routes';
 import { sendSuccess } from './utils/apiResponse';
 
 export function createApp() {

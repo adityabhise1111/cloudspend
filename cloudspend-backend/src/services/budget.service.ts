@@ -1,12 +1,8 @@
 import mongoose from 'mongoose';
-import { BillingRecordModel } from '../../models/BillingRecord';
-import { BudgetModel, BudgetScopeType, IBudgetScope } from '../../models/Budget';
-import { AppError } from '../../utils/apiResponse';
-import {
-  getLatestDatasetDate,
-  getMonthRangeUtc,
-  parseMonthString,
-} from '../../utils/datePeriod';
+import { BillingRecordModel } from '../model/billingRecord.model';
+import { BudgetModel, BudgetScopeType, IBudgetScope } from '../model/budget.model';
+import { AppError } from '../utils/apiResponse';
+import { getLatestDatasetDate, getMonthRangeUtc, parseMonthString } from '../utils/datePeriod';
 
 export type BudgetThresholdStatus = 'ok' | 'warning' | 'exceeded';
 
@@ -33,30 +29,15 @@ export interface BudgetStatusItem {
   createdAt: Date;
 }
 
-export function computeBudgetThresholdStatus(
-  amount: number,
-  currentSpending: number
-): {
-  remainingAmount: number;
-  percentageConsumed: number;
-  thresholdStatus: BudgetThresholdStatus;
-} {
+export function computeBudgetThresholdStatus(amount: number, currentSpending: number) {
   const remainingAmount = Number((amount - currentSpending).toFixed(4));
-  const percentageConsumed =
-    amount > 0 ? Number(((currentSpending / amount) * 100).toFixed(2)) : 0;
+  const percentageConsumed = amount > 0 ? Number(((currentSpending / amount) * 100).toFixed(2)) : 0;
 
   let thresholdStatus: BudgetThresholdStatus = 'ok';
-  if (percentageConsumed >= 100) {
-    thresholdStatus = 'exceeded';
-  } else if (percentageConsumed >= 80) {
-    thresholdStatus = 'warning';
-  }
+  if (percentageConsumed >= 100) thresholdStatus = 'exceeded';
+  else if (percentageConsumed >= 80) thresholdStatus = 'warning';
 
-  return {
-    remainingAmount,
-    percentageConsumed,
-    thresholdStatus,
-  };
+  return { remainingAmount, percentageConsumed, thresholdStatus };
 }
 
 export async function createBudget(userId: string, input: CreateBudgetInput) {
@@ -92,15 +73,9 @@ export async function createBudget(userId: string, input: CreateBudgetInput) {
 }
 
 function buildScopeMatch(scope: { type: BudgetScopeType; value?: string }) {
-  if (scope.type === 'service' && scope.value) {
-    return { service: scope.value };
-  }
-  if (scope.type === 'project' && scope.value) {
-    return { project: scope.value };
-  }
-  if (scope.type === 'environment' && scope.value) {
-    return { environment: scope.value };
-  }
+  if (scope.type === 'service' && scope.value) return { service: scope.value };
+  if (scope.type === 'project' && scope.value) return { project: scope.value };
+  if (scope.type === 'environment' && scope.value) return { environment: scope.value };
   return {};
 }
 
@@ -124,26 +99,27 @@ export async function listBudgetsWithStatus(
 
   const { start, end } = getMonthRangeUtc(targetYear, targetMonthIndex0);
   const monthLabel = `${targetYear}-${String(targetMonthIndex0 + 1).padStart(2, '0')}`;
-
   const budgets = await BudgetModel.find({ userId }).sort({ createdAt: -1 }).lean();
 
   const statuses: BudgetStatusItem[] = await Promise.all(
     budgets.map(async (b) => {
-      const matchFilter: Record<string, unknown> = {
-        userId,
-        currency: b.currency,
-        usageDate: { $gte: start, $lte: end },
-        ...buildScopeMatch(b.scope),
-      };
-
       const agg = await BillingRecordModel.aggregate<{ total: number }>([
-        { $match: matchFilter },
+        {
+          $match: {
+            userId,
+            currency: b.currency,
+            usageDate: { $gte: start, $lte: end },
+            ...buildScopeMatch(b.scope),
+          },
+        },
         { $group: { _id: null, total: { $sum: '$cost' } } },
       ]);
 
       const currentSpending = Number((agg[0]?.total ?? 0).toFixed(4));
-      const { remainingAmount, percentageConsumed, thresholdStatus } =
-        computeBudgetThresholdStatus(b.amount, currentSpending);
+      const { remainingAmount, percentageConsumed, thresholdStatus } = computeBudgetThresholdStatus(
+        b.amount,
+        currentSpending
+      );
 
       return {
         id: b._id.toString(),
@@ -162,10 +138,7 @@ export async function listBudgetsWithStatus(
     })
   );
 
-  return {
-    month: monthLabel,
-    budgets: statuses,
-  };
+  return { month: monthLabel, budgets: statuses };
 }
 
 export async function deleteBudget(userId: string, budgetId: string) {
