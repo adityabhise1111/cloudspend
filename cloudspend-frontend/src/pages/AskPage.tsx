@@ -7,8 +7,8 @@ import {
   Card,
   CardHeader,
   ErrorAlert,
-} from '../components/ui/Primitives';
-import { extractApiErrorMessage, useApiClient } from '../lib/api';
+} from '../components/Primitives';
+import { extractApiErrorMessage, useApiClient } from '../config/api';
 import type { AskQuestionResult, PresetQuestionType } from '../types/api';
 
 const PRESET_QUESTIONS: Array<{

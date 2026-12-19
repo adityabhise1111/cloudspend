@@ -27,13 +27,14 @@ export function extractApiErrorMessage(err: unknown): string {
 export function useApiClient() {
   const { getToken } = useAuth();
 
-  const client = useMemo(() => {
-    const instance = axios.create({
-      baseURL: API_BASE_URL,
-      timeout: 30000,
-    });
-    return instance;
-  }, []);
+  const client = useMemo(
+    () =>
+      axios.create({
+        baseURL: API_BASE_URL,
+        timeout: 30000,
+      }),
+    []
+  );
 
   const authHeaders = useCallback(async () => {
     const token = await getToken();

@@ -9,9 +9,9 @@ import {
   EmptyState,
   ErrorAlert,
   LoadingState,
-} from '../components/ui/Primitives';
-import { extractApiErrorMessage, useApiClient } from '../lib/api';
-import { formatCurrency } from '../lib/utils';
+} from '../components/Primitives';
+import { extractApiErrorMessage, useApiClient } from '../config/api';
+import { formatCurrency } from '../utils/format';
 import type { BudgetStatusItem } from '../types/api';
 
 type ScopeType = 'overall' | 'service' | 'project' | 'environment';

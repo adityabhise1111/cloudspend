@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { cn } from '../../lib/utils';
+import { cn } from '../utils/format';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -55,15 +55,12 @@ export function AppLayout() {
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Desktop Sidebar */}
       <aside className="hidden w-60 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="flex h-14 items-center gap-2 border-b border-slate-200 px-5">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white">
             <Cloud className="h-4 w-4" />
           </div>
-          <span className="text-base font-bold tracking-tight text-slate-900">
-            CloudSpend
-          </span>
+          <span className="text-base font-bold tracking-tight text-slate-900">CloudSpend</span>
         </div>
         {navContent}
         <div className="border-t border-slate-200 px-4 py-3 text-xs text-slate-500">
@@ -71,13 +68,9 @@ export function AppLayout() {
         </div>
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-slate-900/40"
-            onClick={() => setMobileOpen(false)}
-          />
+          <div className="fixed inset-0 bg-slate-900/40" onClick={() => setMobileOpen(false)} />
           <aside className="relative z-10 flex w-64 flex-col bg-white shadow-xl">
             <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
               <div className="flex items-center gap-2">
@@ -99,7 +92,6 @@ export function AppLayout() {
         </div>
       )}
 
-      {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xs lg:px-6">
           <div className="flex items-center gap-3">

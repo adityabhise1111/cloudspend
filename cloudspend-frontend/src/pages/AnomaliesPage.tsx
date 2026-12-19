@@ -9,9 +9,9 @@ import {
   EmptyState,
   ErrorAlert,
   LoadingState,
-} from '../components/ui/Primitives';
-import { extractApiErrorMessage, useApiClient } from '../lib/api';
-import { formatCurrency, formatDate, formatPercent } from '../lib/utils';
+} from '../components/Primitives';
+import { extractApiErrorMessage, useApiClient } from '../config/api';
+import { formatCurrency, formatDate, formatPercent } from '../utils/format';
 import type {
   AnomaliesResponse,
   AnomalyItem,
