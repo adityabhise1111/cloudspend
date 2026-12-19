@@ -490,7 +490,7 @@ Answers one of 6 predefined spending questions using verified MongoDB aggregatio
 
 ## 4. Frontend Routes & Backend Endpoint Mapping
 
-All authenticated frontend routes are wrapped in `ProtectedRoute` + `AppLayout` (`cloudspend-frontend/src/App.tsx`) and attach the Clerk session token via `useApiClient()` (`cloudspend-frontend/src/lib/api.ts`).
+All authenticated frontend routes are wrapped in `ProtectedRoute` (`cloudspend-frontend/src/components/ProtectedRoute.tsx`) + `AppLayout` (`cloudspend-frontend/src/components/AppLayout.tsx`) via `cloudspend-frontend/src/App.tsx` and attach the Clerk session token via `useApiClient()` (`cloudspend-frontend/src/config/api.ts`).
 
 | Frontend Route | Page Component | Auth | Purpose | Backend Endpoints Called |
 |---|---|---|---|---|
