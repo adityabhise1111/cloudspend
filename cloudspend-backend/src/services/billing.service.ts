@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { invalidateUserCache } from '../lib/redis';
 import { BillingRecordModel } from '../model/billingRecord.model';
 import { IImport, ImportModel } from '../model/import.model';
 import { AppError } from '../utils/apiResponse';
@@ -120,6 +121,7 @@ export async function importBillingCsv(
     importDoc.rejectionSample = summary.rejectionSample;
     importDoc.currencySummary = summary.currencySummary;
     await importDoc.save();
+    await invalidateUserCache(userId);
 
     return {
       importId: importDoc._id.toString(),
@@ -181,6 +183,7 @@ export async function deleteUserImport(userId: string, importId: string) {
       await ImportModel.deleteOne({ _id: importDoc._id, userId });
     }
 
+    await invalidateUserCache(userId);
     return { deletedImportId: importId, deletedRecordsCount };
   } finally {
     await session.endSession();

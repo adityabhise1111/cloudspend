@@ -1,3 +1,4 @@
+import { getCachedJson, getUserCacheVersion, setCachedJson } from '../lib/redis';
 import { BillingRecordModel } from '../model/billingRecord.model';
 import { AppError } from '../utils/apiResponse';
 import { resolveAnalysisPeriod } from '../utils/datePeriod';
@@ -147,6 +148,11 @@ export async function getCostDriversForUser(
   userId: string,
   query: CostDriversQuery
 ): Promise<CostDriversResult> {
+  const ver = await getUserCacheVersion(userId);
+  const cacheKey = `cs:v${ver}:drivers:${userId}:${JSON.stringify(query)}`;
+  const cached = await getCachedJson<CostDriversResult>(cacheKey);
+  if (cached) return cached;
+
   const period = await resolveAnalysisPeriod(userId, query.startDate, query.endDate);
   if (!period) {
     return {
@@ -264,7 +270,7 @@ export async function getCostDriversForUser(
   const insufficientHistory = previousAgg.length === 0;
   const { summary, drivers } = computeCostDriversFromMaps(previousMap, currentMap);
 
-  return {
+  const result: CostDriversResult = {
     hasData: currentAgg.length > 0 || previousAgg.length > 0,
     insufficientHistory,
     currency: activeCurrency,
@@ -279,4 +285,7 @@ export async function getCostDriversForUser(
     summary,
     drivers,
   };
+
+  await setCachedJson(cacheKey, result, 300);
+  return result;
 }

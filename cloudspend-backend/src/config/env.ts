@@ -19,6 +19,8 @@ const envSchema = z.object({
   AI_BASE_URL: z.string().optional().default('https://integrate.api.nvidia.com/v1'),
   AI_MODEL: z.string().optional().default('meta/llama-3.1-8b-instruct'),
   AI_RATE_LIMIT: z.coerce.number().int().positive().default(20),
+  UPSTASH_REDIS_REST_URL: z.string().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
 });
 
 function loadEnv() {

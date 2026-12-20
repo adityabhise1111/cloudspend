@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import { corsOptions } from './config/cors';
 import { env } from './config/env';
 import { isDatabaseConnected } from './db/db';
+import { isRedisConfigured } from './lib/redis';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import aiRoutes from './routes/ai.routes';
 import analyticsRoutes from './routes/analytics.routes';
@@ -31,6 +32,7 @@ export function createApp() {
       status: 'ok',
       service: 'cloudspend-backend',
       database: isDatabaseConnected() ? 'connected' : 'disconnected',
+      redis: isRedisConfigured() ? 'configured' : 'not_configured',
       timestamp: new Date().toISOString(),
     });
   });

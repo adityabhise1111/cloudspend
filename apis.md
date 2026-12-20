@@ -96,6 +96,7 @@ Authorization: Bearer <Clerk session token>
     "status": "ok",
     "service": "cloudspend-backend",
     "database": "connected",
+    "redis": "configured",
     "timestamp": "2026-12-19T08:40:31.573Z"
   },
   "meta": {}

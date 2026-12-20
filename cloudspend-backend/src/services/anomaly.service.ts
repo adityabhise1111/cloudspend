@@ -1,3 +1,4 @@
+import { getCachedJson, getUserCacheVersion, setCachedJson } from '../lib/redis';
 import { BillingRecordModel } from '../model/billingRecord.model';
 import { resolveAnalysisPeriod } from '../utils/datePeriod';
 
@@ -183,6 +184,11 @@ export async function getAnomaliesForUser(
   userId: string,
   options: { from?: string; to?: string }
 ): Promise<AnomaliesResponse> {
+  const ver = await getUserCacheVersion(userId);
+  const cacheKey = `cs:v${ver}:anomalies:${userId}:${options.from || 'auto'}:${options.to || 'auto'}`;
+  const cached = await getCachedJson<AnomaliesResponse>(cacheKey);
+  if (cached) return cached;
+
   const period = await resolveAnalysisPeriod(userId, options.from, options.to);
   if (!period) {
     return {
@@ -261,7 +267,7 @@ export async function getAnomaliesForUser(
     })
   );
 
-  return {
+  const result: AnomaliesResponse = {
     hasData: true,
     period: { from: period.from.toISOString(), to: period.to.toISOString(), excludedLatestDate: latestDatasetDay },
     anomalies: anomaliesWithEvidence,
@@ -271,4 +277,7 @@ export async function getAnomaliesForUser(
       historicalWindowDays: 14,
     },
   };
+
+  await setCachedJson(cacheKey, result, 300);
+  return result;
 }

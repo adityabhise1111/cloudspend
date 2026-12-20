@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { getCachedJson, getUserCacheVersion, invalidateUserCache, setCachedJson } from '../lib/redis';
 import { BillingRecordModel } from '../model/billingRecord.model';
 import { BudgetModel, BudgetScopeType, IBudgetScope } from '../model/budget.model';
 import { AppError } from '../utils/apiResponse';
@@ -61,6 +62,8 @@ export async function createBudget(userId: string, input: CreateBudgetInput) {
     },
   });
 
+  await invalidateUserCache(userId);
+
   return {
     id: budget._id.toString(),
     name: budget.name,
@@ -83,6 +86,11 @@ export async function listBudgetsWithStatus(
   userId: string,
   monthParam?: string
 ): Promise<{ month: string; budgets: BudgetStatusItem[] }> {
+  const ver = await getUserCacheVersion(userId);
+  const cacheKey = `cs:v${ver}:budgets:${userId}:${monthParam || 'latest'}`;
+  const cached = await getCachedJson<{ month: string; budgets: BudgetStatusItem[] }>(cacheKey);
+  if (cached) return cached;
+
   let targetYear: number;
   let targetMonthIndex0: number;
 
@@ -138,7 +146,9 @@ export async function listBudgetsWithStatus(
     })
   );
 
-  return { month: monthLabel, budgets: statuses };
+  const result = { month: monthLabel, budgets: statuses };
+  await setCachedJson(cacheKey, result, 300);
+  return result;
 }
 
 export async function deleteBudget(userId: string, budgetId: string) {
@@ -151,5 +161,6 @@ export async function deleteBudget(userId: string, budgetId: string) {
     throw new AppError(404, 'BUDGET_NOT_FOUND', 'Budget not found');
   }
 
+  await invalidateUserCache(userId);
   return { deletedBudgetId: budgetId };
 }

@@ -1,3 +1,4 @@
+import { getCachedJson, getUserCacheVersion, setCachedJson } from '../lib/redis';
 import { BillingRecordModel } from '../model/billingRecord.model';
 import { resolveAnalysisPeriod } from '../utils/datePeriod';
 
@@ -63,6 +64,11 @@ export async function getAnalyticsSummary(
     currency?: string;
   }
 ): Promise<AnalyticsSummaryResult> {
+  const ver = await getUserCacheVersion(userId);
+  const cacheKey = `cs:v${ver}:analytics:${userId}:${options.groupBy}:${options.from || 'auto'}:${options.to || 'auto'}:${options.currency || 'auto'}`;
+  const cached = await getCachedJson<AnalyticsSummaryResult>(cacheKey);
+  if (cached) return cached;
+
   const period = await resolveAnalysisPeriod(userId, options.from, options.to);
 
   if (!period) {
@@ -176,7 +182,7 @@ export async function getAnalyticsSummary(
     recordCount: item.recordCount,
   }));
 
-  return {
+  const result: AnalyticsSummaryResult = {
     hasData: true,
     period: {
       from: period.from.toISOString(),
@@ -195,4 +201,7 @@ export async function getAnalyticsSummary(
     groupedSpending,
     dailySpending,
   };
+
+  await setCachedJson(cacheKey, result, 300);
+  return result;
 }

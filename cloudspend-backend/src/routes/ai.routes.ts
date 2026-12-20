@@ -1,15 +1,16 @@
-import { Router } from 'express';
+import { NextFunction, Response, Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import { env } from '../config/env';
 import { askQuestionController, chatController, explainAnomalyController } from '../controllers/ai.controller';
+import { aiRatelimit } from '../lib/redis';
 import { AuthenticatedRequest, requireClerkAuth } from '../middlewares/auth.middleware';
 import { validateRequest } from '../middlewares/validate.middleware';
 
 const router = Router();
 router.use(requireClerkAuth);
 
-const aiRateLimiter = rateLimit({
+const memoryRateLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: env.AI_RATE_LIMIT,
   standardHeaders: true,
@@ -26,7 +27,40 @@ const aiRateLimiter = rateLimit({
   },
 });
 
-router.use(aiRateLimiter);
+async function aiRateLimitMiddleware(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  if (!aiRatelimit) {
+    memoryRateLimiter(req, res, next);
+    return;
+  }
+
+  try {
+    const key = req.userId || req.ip || 'anonymous';
+    const { success, limit, remaining, reset } = await aiRatelimit.limit(key);
+    res.setHeader('X-RateLimit-Limit', String(limit));
+    res.setHeader('X-RateLimit-Remaining', String(remaining));
+    res.setHeader('X-RateLimit-Reset', String(reset));
+
+    if (!success) {
+      res.status(429).json({
+        error: {
+          code: 'RATE_LIMIT_EXCEEDED',
+          message: 'Too many AI requests. Please wait a minute before trying again.',
+          details: [],
+        },
+      });
+      return;
+    }
+    next();
+  } catch {
+    memoryRateLimiter(req, res, next);
+  }
+}
+
+router.use(aiRateLimitMiddleware);
 
 const explainAnomalySchema = z.object({
   service: z.string().min(1),
