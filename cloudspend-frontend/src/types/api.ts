@@ -245,51 +245,6 @@ export interface ChatAssistantResult {
   period: { from: string; to: string } | null;
 }
 
-export interface CostAuditCategoryFinding {
-  category: string;
-  label: string;
-  cost: number;
-  recordCount: number;
-  percentageOfTotalSpend: number | null;
-  recommendation: string;
-  investigationSteps: string[];
-  topResources: Array<{ resourceId: string; cost: number; recordCount: number }>;
-  services: string[];
-  regions: string[];
-  chargeDescriptions: string[];
-  supportingRecords: Array<{
-    id: string;
-    usageDate: string;
-    service: string;
-    resourceId: string;
-    region: string;
-    project: string;
-    environment: string;
-    cost: number;
-    currency: string;
-    chargeDescription: string;
-  }>;
-}
-
-export interface CostAuditResult {
-  hasData: boolean;
-  currency: string | null;
-  availableCurrencies: string[];
-  period: { from: string; to: string } | null;
-  calculationBasis: string;
-  summary: {
-    totalSpend: number;
-    positiveTotalSpend: number;
-    creditsTotal: number;
-    creditRecordCount: number;
-    networkSpend: number;
-    nonNetworkSpend: number;
-    networkSpendPercentage: number | null;
-    categoriesDetected: number;
-  };
-  categories: CostAuditCategoryFinding[];
-}
-
 export type CostDriverGroupBy =
   | 'service'
   | 'resourceId'

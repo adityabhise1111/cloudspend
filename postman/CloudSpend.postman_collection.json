@@ -476,34 +476,6 @@
           ]
         },
         {
-          "name": "Hidden Network Cost Audit",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{BASE_URL}}/api/v1/analytics/cost-audit",
-              "host": ["{{BASE_URL}}"],
-              "path": ["api", "v1", "analytics", "cost-audit"]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
-                  "pm.test('Returns cost audit summary and categories', function () {",
-                  "  const d = pm.response.json().data;",
-                  "  pm.expect(d).to.have.property('summary');",
-                  "  pm.expect(d.categories).to.be.an('array');",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
           "name": "Cost Driver Analysis (By Service)",
           "request": {
             "method": "GET",

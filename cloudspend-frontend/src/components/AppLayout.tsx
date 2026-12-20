@@ -8,7 +8,6 @@ import {
   Menu,
   MessageSquareText,
   PiggyBank,
-  ShieldAlert,
   SlidersHorizontal,
   Upload,
   X,
@@ -25,7 +24,6 @@ const NAV_ITEMS = [
   { to: '/anomalies', label: 'Anomalies', icon: AlertTriangle },
   { to: '/budgets', label: 'Budgets', icon: PiggyBank },
   { to: '/simulator', label: 'Cost Simulator', icon: SlidersHorizontal },
-  { to: '/optimization', label: 'Optimization Center', icon: ShieldAlert },
   { to: '/ask', label: 'Ask CloudSpend', icon: MessageSquareText },
 ];
 

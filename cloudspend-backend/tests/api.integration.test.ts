@@ -130,15 +130,6 @@ describe('CloudSpend REST API Integration Tests', () => {
     expect(analyticsRes.body.data.currency).toBe('USD');
     expect(analyticsRes.body.data.previousPeriodTotal).toBe(20);
 
-    const auditRes = await request(app)
-      .get('/api/v1/analytics/cost-audit')
-      .set('Authorization', 'Bearer token-user-a');
-
-    expect(auditRes.status).toBe(200);
-    expect(auditRes.body.data.hasData).toBe(true);
-    expect(auditRes.body.data.summary.networkSpend).toBeGreaterThan(0);
-    expect(auditRes.body.data.categories.length).toBeGreaterThan(0);
-
     const driversRes = await request(app)
       .get('/api/v1/analytics/cost-drivers?groupBy=service')
       .set('Authorization', 'Bearer token-user-a');

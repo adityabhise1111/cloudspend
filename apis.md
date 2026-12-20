@@ -284,19 +284,6 @@ Runs MongoDB aggregation pipelines for spending totals, previous-period comparis
 }
 ```
 
-#### `GET /api/v1/analytics/cost-audit`
-Classifies networking charges (`nat_gateway`, `cross_az_transfer`, `cross_region_transfer`, `load_balancer`, `public_ip`, `data_transfer`, `other_network`) using deterministic single-category rules over positive billed charges (`cost > 0`, tracking credits separately).
-
-- **Auth:** Required (`Bearer <token>`)
-- **Accepts (Query Params):**
-  - `startDate` *(optional `YYYY-MM-DD` or ISO timestamp; defaults to latest dataset month)*
-  - `endDate` *(optional `YYYY-MM-DD` or ISO timestamp)*
-  - `currency` *(optional currency code)*
-  - `provider` *(optional string)*
-  - `project` *(optional string)*
-  - `environment` *(optional string)*
-- **Returns (`200 OK`):** `hasData`, `currency`, `availableCurrencies`, `period`, `calculationBasis`, `summary` (`totalSpend`, `positiveTotalSpend`, `creditsTotal`, `creditRecordCount`, `networkSpend`, `nonNetworkSpend`, `networkSpendPercentage`, `categoriesDetected`), and `categories` (each with `category`, `label`, `cost`, `recordCount`, `percentageOfTotalSpend`, `recommendation`, `investigationSteps`, `topResources`, `services`, `regions`, `supportingRecords`).
-
 #### `GET /api/v1/analytics/cost-drivers`
 Computes period-over-period cost attribution across a selected dimension (`service`, `resourceId`, `project`, `environment`, `region`, `provider`), including net differences, percentage changes (`null` when previous cost is `0`), contribution percentages, and change classifications (`increased`, `decreased`, `unchanged`, `newly_observed`, `no_longer_observed`).
 
@@ -563,5 +550,4 @@ All authenticated frontend routes are wrapped in `ProtectedRoute` (`cloudspend-f
 | `/anomalies` | `AnomaliesPage` | Protected | Anomaly list with severity, baseline/actual/additional cost, supporting records & AI explanation | `GET /api/v1/anomalies`, `POST /api/v1/ai/explain-anomaly` |
 | `/budgets` | `BudgetsPage` | Protected | Create/delete monthly budgets, filter by month, view consumption & threshold status | `GET /api/v1/budgets`, `POST /api/v1/budgets`, `DELETE /api/v1/budgets/:id` |
 | `/simulator` | `SimulatorPage` | Protected | Interactive What-If Cost Simulator (% reduction, environment shutdown, commitment discount) | `GET /api/v1/analytics/summary` (`service`, `project`, `environment`) |
-| `/optimization` | `OptimizationPage` | Protected | Optimization Center — Hidden Network Cost Auditor & Simulate Savings link | `GET /api/v1/analytics/cost-audit` |
 | `/ask` | `AskPage` | Protected | Predefined Ask CloudSpend questions with AI answers & verified supporting JSON | `POST /api/v1/ai/ask` |
