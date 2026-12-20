@@ -9,6 +9,27 @@
 Cloud billing exports contain thousands of granular usage records with inconsistent JSON tags, multi-cloud service names, and negative credit/adjustment lines. Understanding where money is going—and spotting sudden cost spikes—normally requires manually filtering spreadsheets, grouping by service or tag, comparing periods, and hunting for the underlying resources. CloudSpend automates this entire workflow end-to-end.
 
 ---
+## Demonstration & Links
+
+[![CloudSpend Demo](https://img.youtube.com/vi/c7E870EdZqA/maxresdefault.jpg)](https://www.youtube.com/watch?v=c7E870EdZqA)
+
+- **Live Application (Vercel):** https://cloudspend-iota.vercel.app/
+- **Demo Video (YouTube):** https://www.youtube.com/watch?v=c7E870EdZqA
+- **GitHub Repository:** https://github.com/adityabhise1111/cloudspend
+- **Backend Service URL (Render):** https://cloudspend-backend.onrender.com *(requires production `MONGODB_URI`, `CLERK_SECRET_KEY`, and `CORS_ORIGINS` configured in Render Environment)*
+- **Sample Datasets:**
+  - `cloudspend-backend/tests/fixtures/aws-cur/focus_sample.csv` (1,000 multi-cloud FOCUS rows, `2024-09`, `USD`, 13 negative credit rows, JSON tags)
+  - `cloudspend-backend/tests/fixtures/focus_anomaly_demo.csv` (30 FOCUS rows across `2024-08` and `2024-09` with a `2024-09-24` EC2 GPU burst spike)
+
+### Main Demonstration Workflow
+1. Sign in via Clerk at `/sign-in`.
+2. Open **Upload CSV** (`/upload`) and upload `cloudspend-backend/tests/fixtures/focus_anomaly_demo.csv` (or `focus_sample.csv`).
+3. Inspect the detected FOCUS schema, period, currency totals, validation warnings, and preview table, then click **Confirm Import**.
+4. Open **Dashboard** (`/`) and **Analytics** (`/analytics`) to explore service, project, environment, and daily breakdowns plus the **"What Changed?"** cost driver analysis.
+5. Open **Anomalies** (`/anomalies`) to inspect the `2024-09-24` `Amazon Elastic Compute Cloud` spike (baseline vs. actual vs. additional cost), supporting records, and AI explanation.
+6. Open **Budgets** (`/budgets`), **Cost Simulator** (`/simulator`), **Ask CloudSpend** (`/ask`), or the bottom-right **Ask AI** floating assistant.
+
+---
 
 ## Features & Functionality
 
@@ -151,27 +172,7 @@ Open `http://localhost:5173`.
 
 ---
 
-## Demonstration & Links
 
-[![CloudSpend Demo](https://img.youtube.com/vi/c7E870EdZqA/maxresdefault.jpg)](https://www.youtube.com/watch?v=c7E870EdZqA)
-
-- **Live Application (Vercel):** https://cloudspend-iota.vercel.app/
-- **Demo Video (YouTube):** https://www.youtube.com/watch?v=c7E870EdZqA
-- **GitHub Repository:** https://github.com/adityabhise1111/cloudspend
-- **Backend Service URL (Render):** https://cloudspend-backend.onrender.com *(requires production `MONGODB_URI`, `CLERK_SECRET_KEY`, and `CORS_ORIGINS` configured in Render Environment)*
-- **Sample Datasets:**
-  - `cloudspend-backend/tests/fixtures/aws-cur/focus_sample.csv` (1,000 multi-cloud FOCUS rows, `2024-09`, `USD`, 13 negative credit rows, JSON tags)
-  - `cloudspend-backend/tests/fixtures/focus_anomaly_demo.csv` (30 FOCUS rows across `2024-08` and `2024-09` with a `2024-09-24` EC2 GPU burst spike)
-
-### Main Demonstration Workflow
-1. Sign in via Clerk at `/sign-in`.
-2. Open **Upload CSV** (`/upload`) and upload `cloudspend-backend/tests/fixtures/focus_anomaly_demo.csv` (or `focus_sample.csv`).
-3. Inspect the detected FOCUS schema, period, currency totals, validation warnings, and preview table, then click **Confirm Import**.
-4. Open **Dashboard** (`/`) and **Analytics** (`/analytics`) to explore service, project, environment, and daily breakdowns plus the **"What Changed?"** cost driver analysis.
-5. Open **Anomalies** (`/anomalies`) to inspect the `2024-09-24` `Amazon Elastic Compute Cloud` spike (baseline vs. actual vs. additional cost), supporting records, and AI explanation.
-6. Open **Budgets** (`/budgets`), **Cost Simulator** (`/simulator`), **Ask CloudSpend** (`/ask`), or the bottom-right **Ask AI** floating assistant.
-
----
 
 ## Testing Instructions
 
