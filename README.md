@@ -153,8 +153,10 @@ Open `http://localhost:5173`.
 
 ## Demonstration & Links
 
+[![CloudSpend Demo](https://img.youtube.com/vi/c7E870EdZqA/maxresdefault.jpg)](https://www.youtube.com/watch?v=c7E870EdZqA)
+
 - **Live Application (Vercel):** https://cloudspend-iota.vercel.app/
-- **Demo Video (YouTube):** https://youtu.be/c7E870EdZqA
+- **Demo Video (YouTube):** https://www.youtube.com/watch?v=c7E870EdZqA
 - **GitHub Repository:** https://github.com/adityabhise1111/cloudspend
 - **Backend Service URL (Render):** https://cloudspend-backend.onrender.com *(requires production `MONGODB_URI`, `CLERK_SECRET_KEY`, and `CORS_ORIGINS` configured in Render Environment)*
 - **Sample Datasets:**
